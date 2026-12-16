@@ -1,0 +1,144 @@
+<!-- Emergency Blood Request Form -->
+<div class="container py-4" ng-controller="RequestController">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="custom-card shadow-lg border-danger">
+        <div class="p-4 bg-danger text-white rounded-top">
+          <div class="d-flex align-items-center gap-3">
+            <div class="bg-white text-danger rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+              <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+            </div>
+            <div>
+              <h3 class="fw-bold mb-0">Post Emergency Blood Request</h3>
+              <small class="text-white-50">Dispatches real-time SOS notifications to compatible nearby donors</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 p-md-5">
+          <form ng-submit="submitBloodRequest()">
+            <div class="alert alert-warning d-flex align-items-center gap-2 small mb-4" role="alert">
+              <i class="bi bi-info-circle-fill fs-5 text-warning"></i>
+              <div>
+                <strong>Emergency Protocol:</strong> Submitting this request will instantly notify all available donors in the vicinity whose blood group is compatible.
+              </div>
+            </div>
+
+            <!-- Patient Details -->
+            <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">1. Patient & Medical Details</h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">PATIENT FULL NAME <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" placeholder="e.g. Johnathan Miller" ng-model="newRequest.patientName" required />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-bold">PATIENT AGE</label>
+                <input type="number" class="form-control" min="0" max="120" ng-model="newRequest.patientAge" />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-bold">GENDER</label>
+                <select class="form-select" ng-model="newRequest.patientGender">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold text-danger">REQUIRED BLOOD GROUP <span class="text-danger">*</span></label>
+                <select class="form-select form-select-lg fw-bold text-danger border-danger" ng-model="newRequest.bloodGroup" required>
+                  <option value="A+">A+ (A Positive)</option>
+                  <option value="A-">A- (A Negative)</option>
+                  <option value="B+">B+ (B Positive)</option>
+                  <option value="B-">B- (B Negative)</option>
+                  <option value="AB+">AB+ (AB Positive)</option>
+                  <option value="AB-">AB- (AB Negative)</option>
+                  <option value="O+">O+ (O Positive)</option>
+                  <option value="O-">O- (O Negative)</option>
+                </select>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">COMPONENT TYPE</label>
+                <select class="form-select" ng-model="newRequest.componentType">
+                  <option value="Whole Blood">Whole Blood</option>
+                  <option value="Packed Red Blood Cells (PRBC)">Packed Red Blood Cells (PRBC)</option>
+                  <option value="Platelets (Single Donor / RDP)">Platelets (Single Donor / RDP)</option>
+                  <option value="Fresh Frozen Plasma (FFP)">Fresh Frozen Plasma (FFP)</option>
+                </select>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">UNITS NEEDED <span class="text-danger">*</span></label>
+                <input type="number" class="form-control form-control-lg fw-bold" min="1" max="50" ng-model="newRequest.unitsRequired" required />
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-bold text-danger">URGENCY LEVEL <span class="text-danger">*</span></label>
+                <div class="d-flex gap-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="urgencyRadio" id="urgCritical" value="Critical - Immediate SOS" ng-model="newRequest.urgencyLevel" checked>
+                    <label class="form-check-label text-danger fw-bold" for="urgCritical">
+                      🚨 Critical - Immediate SOS (&lt; 2 hours)
+                    </label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="urgencyRadio" id="urgUrgent" value="Urgent" ng-model="newRequest.urgencyLevel">
+                    <label class="form-check-label text-warning-emphasis fw-bold" for="urgUrgent">
+                      ⚠️ Urgent (Within 24 hours)
+                    </label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="urgencyRadio" id="urgNormal" value="Normal" ng-model="newRequest.urgencyLevel">
+                    <label class="form-check-label fw-semibold" for="urgNormal">
+                      Standard / Scheduled
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hospital & Location Details -->
+            <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">2. Hospital & Contact Information</h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">HOSPITAL / FACILITY NAME <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" placeholder="e.g. Metro General Hospital" ng-model="newRequest.hospitalName" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">CITY / STATE <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" placeholder="e.g. New York, NY" ng-model="newRequest.city" required />
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-bold">HOSPITAL FULL ADDRESS / WARD NUMBER</label>
+                <input type="text" class="form-control" placeholder="e.g. 500 1st Avenue, Emergency Ward 4B" ng-model="newRequest.hospitalAddress" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">CONTACT PERSON NAME <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" placeholder="Attendant / Requester Name" ng-model="newRequest.contactPerson" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">CONTACT PHONE NUMBER <span class="text-danger">*</span></label>
+                <input type="tel" class="form-control" placeholder="e.g. +1 (555) 019-9111" ng-model="newRequest.contactPhone" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">ATTENDING DOCTOR NAME</label>
+                <input type="text" class="form-control" placeholder="Dr. Name" ng-model="newRequest.doctorName" />
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-bold">MEDICAL CASE SUMMARY / REASON</label>
+                <textarea class="form-control" rows="2" placeholder="Briefly describe the emergency reason (e.g. accident trauma, surgery, leukemia)..." ng-model="newRequest.caseDetails"></textarea>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="btn btn-blood-sos w-100 py-3 fs-5" ng-disabled="submitting">
+              <span ng-if="!submitting"><i class="bi bi-broadcast me-2"></i> BROADCAST EMERGENCY RED ALERT</span>
+              <span ng-if="submitting"><span class="spinner-border spinner-border-sm me-2"></span> Dispatching SOS to nearby donors...</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,71 @@
+<!-- Profile & Security Settings View -->
+<div class="container py-4" ng-controller="AuthController">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="custom-card mb-4">
+        <div class="custom-card-header bg-light">
+          <h5 class="fw-bold mb-0"><i class="bi bi-person-gear text-danger me-2"></i> Account Profile & Settings</h5>
+        </div>
+        <div class="custom-card-body p-4">
+          <form ng-submit="saveProfile()">
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">FULL NAME</label>
+                <input type="text" class="form-control" ng-model="profileData.name" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">PHONE NUMBER</label>
+                <input type="text" class="form-control" ng-model="profileData.phone" required />
+              </div>
+              <div class="col-md-6" ng-if="profileData.role === 'donor'">
+                <label class="form-label small fw-bold">BLOOD GROUP</label>
+                <select class="form-select fw-bold text-danger" ng-model="profileData.bloodGroup">
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                </select>
+              </div>
+              <div class="col-md-6" ng-if="profileData.location">
+                <label class="form-label small fw-bold">CITY</label>
+                <input type="text" class="form-control" ng-model="profileData.location.city" />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-blood-primary">
+              <i class="bi bi-check-lg me-1"></i> Save Profile Changes
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Password Security Card -->
+      <div class="custom-card">
+        <div class="custom-card-header bg-light">
+          <h5 class="fw-bold mb-0"><i class="bi bi-shield-lock text-danger me-2"></i> Update Password</h5>
+        </div>
+        <div class="custom-card-body p-4">
+          <form ng-submit="changePassword()">
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">CURRENT PASSWORD</label>
+                <input type="password" class="form-control" ng-model="passwordData.currentPassword" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">NEW PASSWORD</label>
+                <input type="password" class="form-control" ng-model="passwordData.newPassword" required minlength="6" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-outline-danger">
+              <i class="bi bi-key me-1"></i> Change Password
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

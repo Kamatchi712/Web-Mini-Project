@@ -1,0 +1,95 @@
+<!-- Donor Digital Certificate Viewer & Verification View -->
+<div class="container py-4" ng-controller="DonorController">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+          <h2 class="fw-bold mb-1"><i class="bi bi-award-fill text-danger me-2"></i> Digital Certificate of Appreciation</h2>
+          <p class="text-muted mb-0">Official recognition for voluntary blood donors. Verify certificate authenticity by ID number.</p>
+        </div>
+        <button class="btn btn-outline-dark btn-sm" ng-click="printCertificate()" ng-if="activeCertificate">
+          <i class="bi bi-printer me-1"></i> Print / Save PDF
+        </button>
+      </div>
+
+      <!-- Certificate Search Box -->
+      <div class="custom-card p-4 mb-4">
+        <form ng-submit="lookupCertificate()">
+          <div class="row g-2 align-items-center">
+            <div class="col-md-9">
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control" placeholder="Enter Certificate Code (e.g. BDEMS-2025-881293)..." ng-model="searchCertId" />
+              </div>
+            </div>
+            <div class="col-md-3">
+              <button type="submit" class="btn btn-blood-primary w-100">
+                Verify Certificate
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Certificate Template View -->
+      <div class="certificate-frame mb-4" id="printableCertificate" ng-if="activeCertificate">
+        <div class="certificate-watermark">
+          <i class="bi bi-droplet-fill"></i>
+        </div>
+        
+        <div class="certificate-content">
+          <div class="mb-3">
+            <div class="logo-drop mx-auto mb-2" style="width: 50px; height: 50px;">
+              <i class="bi bi-droplet-fill fs-3"></i>
+            </div>
+            <h6 class="text-danger fw-bold tracking-wider mb-0">NATIONAL BLOOD TRANSFUSION & EMERGENCY NETWORK</h6>
+            <small class="text-muted text-uppercase" style="letter-spacing: 2px;">Official Life-Saver Recognition</small>
+          </div>
+
+          <h1 class="display-6 fw-bold text-dark mb-4 font-serif" style="font-family: Georgia, serif; font-style: italic;">
+            Certificate of Appreciation
+          </h1>
+
+          <p class="lead mb-2">This is proudly presented to</p>
+          <h2 class="fw-bold text-danger border-bottom border-danger d-inline-block px-4 pb-2 mb-3">
+            {{activeCertificate.donorName}}
+          </h2>
+
+          <p class="mx-auto text-secondary mb-4" style="max-width: 600px; font-size: 1.05rem;">
+            In grateful recognition of your voluntary contribution of <strong>{{activeCertificate.units || 1}} Unit(s) of {{activeCertificate.bloodGroup}} ({{activeCertificate.componentDonated}})</strong> blood. Your selfless generosity has directly impacted and helped save up to <strong>{{activeCertificate.livesImpacted || 3}} human lives</strong>.
+          </p>
+
+          <div class="row pt-4 mt-4 border-top border-secondary border-opacity-25 align-items-end text-center">
+            <div class="col-4">
+              <div class="small fw-bold text-dark">{{activeCertificate.facilityName}}</div>
+              <div class="small text-muted">{{activeCertificate.facilityLocation}}</div>
+              <div class="border-top border-dark mt-2 pt-1 small text-muted">Transfusion Center</div>
+            </div>
+
+            <div class="col-4">
+              <div class="badge bg-danger p-2 fs-6 mb-1">
+                <i class="bi bi-patch-check-fill"></i> VERIFIED
+              </div>
+              <div class="small text-muted d-block">ID: {{activeCertificate.certificateNumber}}</div>
+              <div class="small text-muted">Date: {{activeCertificate.donationDate | date:'mediumDate'}}</div>
+            </div>
+
+            <div class="col-4">
+              <div class="small fw-bold text-dark">{{activeCertificate.authorizedSignatory}}</div>
+              <div class="small text-muted">Chief Medical Director</div>
+              <div class="border-top border-dark mt-2 pt-1 small text-muted">Authorized Signature</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Demo Certificate Trigger -->
+      <div class="text-center" ng-if="!activeCertificate">
+        <p class="text-muted">Want to see a sample certificate? Click below:</p>
+        <button class="btn btn-outline-danger btn-sm" ng-click="lookupCertificate('BDEMS-2025-881293')">
+          <i class="bi bi-file-earmark-medical"></i> Load Demo Certificate (BDEMS-2025-881293)
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

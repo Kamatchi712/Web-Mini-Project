@@ -1,0 +1,489 @@
+/* ==========================================================================
+   Blood Donor & Emergency Management System - Main Custom Stylesheet
+   Theme: Crimson Medical & Modern Sleek Slate
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap');
+
+:root {
+  --primary-red: #e63946;
+  --primary-red-hover: #c92a37;
+  --dark-crimson: #8b0000;
+  --blood-glow: rgba(230, 57, 70, 0.35);
+  --dark-slate: #0f172a;
+  --navy-dark: #1e293b;
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  --bg-light: #f8fafc;
+  --success-color: #10b981;
+  --warning-color: #f59e0b;
+  --info-color: #3b82f6;
+  --emergency-pulse: #ff0055;
+  --radius-lg: 16px;
+  --radius-md: 10px;
+  --shadow-sm: 0 2px 4px rgba(0,0,0,0.04);
+  --shadow-md: 0 6px 16px rgba(0,0,0,0.08);
+  --shadow-lg: 0 12px 32px rgba(230, 57, 70, 0.12);
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-light);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6, .brand-font {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* ----------------------------------------------------
+   Navbar & Emergency Ticker Bar
+   ---------------------------------------------------- */
+.emergency-ticker {
+  background: linear-gradient(90deg, #990011, #d90429, #990011);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+
+.pulse-circle {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff4757;
+  box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7);
+  animation: pulse-dot 1.5s infinite;
+}
+
+@keyframes pulse-dot {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.8); }
+  70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+}
+
+.navbar-custom {
+  background-color: #ffffff;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  padding: 0.8rem 0;
+  border-bottom: 1px solid #eef2f6;
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}
+
+.navbar-brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--dark-slate);
+  text-decoration: none;
+}
+
+.logo-drop {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, #e63946, #b7094c);
+  color: white;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(230, 57, 70, 0.4);
+}
+
+.logo-drop i {
+  transform: rotate(45deg);
+  font-size: 18px;
+}
+
+.nav-link {
+  font-weight: 600;
+  color: #475569 !important;
+  padding: 0.5rem 0.9rem !important;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  font-size: 0.93rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-link:hover, .nav-link.active {
+  color: var(--primary-red) !important;
+  background-color: rgba(230, 57, 70, 0.08);
+}
+
+/* ----------------------------------------------------
+   Buttons & Badges
+   ---------------------------------------------------- */
+.btn-blood-primary {
+  background: linear-gradient(135deg, #e63946, #c92a37);
+  color: #ffffff;
+  font-weight: 600;
+  border: none;
+  padding: 0.6rem 1.4rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(230, 57, 70, 0.35);
+  transition: all 0.25s ease;
+}
+
+.btn-blood-primary:hover {
+  background: linear-gradient(135deg, #c92a37, #a01a25);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(230, 57, 70, 0.45);
+}
+
+.btn-blood-sos {
+  background: linear-gradient(135deg, #d90429, #ef233c);
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: none;
+  padding: 0.65rem 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(217, 4, 41, 0.4);
+  animation: sos-glow 2s infinite alternate;
+}
+
+@keyframes sos-glow {
+  from { box-shadow: 0 0 10px rgba(217, 4, 41, 0.4); }
+  to { box-shadow: 0 0 22px rgba(217, 4, 41, 0.8); }
+}
+
+.btn-outline-blood {
+  border: 2px solid var(--primary-red);
+  color: var(--primary-red);
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 0.55rem 1.2rem;
+  background: transparent;
+  transition: all 0.2s;
+}
+
+.btn-outline-blood:hover {
+  background-color: var(--primary-red);
+  color: white;
+}
+
+.badge-blood {
+  background-color: rgba(230, 57, 70, 0.12);
+  color: var(--primary-red);
+  font-weight: 700;
+  border: 1px solid rgba(230, 57, 70, 0.25);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+
+.badge-blood-lg {
+  font-size: 1.15rem;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-weight: 800;
+}
+
+/* ----------------------------------------------------
+   Hero Banner & Section Styles
+   ---------------------------------------------------- */
+.hero-section {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1e38 60%, #31111d 100%);
+  color: white;
+  padding: 4.5rem 0 3.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-section::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(230, 57, 70, 0.15) 0%, rgba(0,0,0,0) 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero-stats-card {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  color: white;
+  transition: transform 0.2s ease;
+}
+
+.hero-stats-card:hover {
+  transform: translateY(-4px);
+}
+
+/* ----------------------------------------------------
+   Custom Cards & Modern Glassmorphism
+   ---------------------------------------------------- */
+.custom-card {
+  background: #ffffff;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  overflow: hidden;
+}
+
+.custom-card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: #cbd5e1;
+}
+
+.custom-card-header {
+  padding: 1.2rem 1.5rem;
+  border-bottom: 1px solid #f1f5f9;
+  background-color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.custom-card-body {
+  padding: 1.5rem;
+}
+
+.blood-drop-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.25rem;
+}
+
+.avatar-red {
+  background: linear-gradient(135deg, #ffe5e5, #ffd1d1);
+  color: #c92a37;
+  border: 1px solid #ffb3b3;
+}
+
+.avatar-gold {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  color: #b45309;
+}
+
+/* ----------------------------------------------------
+   Emergency Request Feed Item
+   ---------------------------------------------------- */
+.request-card {
+  border-left: 5px solid #cbd5e1;
+}
+
+.request-card.urgent {
+  border-left: 5px solid #f59e0b;
+}
+
+.request-card.critical {
+  border-left: 5px solid #e63946;
+  background: linear-gradient(to right, #fff5f5, #ffffff 15%);
+}
+
+.status-badge-pending {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+.status-badge-matched {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+.status-badge-inprogress {
+  background-color: #e0e7ff;
+  color: #3730a3;
+}
+.status-badge-fulfilled {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+/* ----------------------------------------------------
+   Blood Compatibility Matrix Grid
+   ---------------------------------------------------- */
+.compat-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  margin: 3px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background-color: #f1f5f9;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+}
+
+.compat-badge.active {
+  background-color: #e63946;
+  color: white;
+  border-color: #c92a37;
+}
+
+/* ----------------------------------------------------
+   Inventory Stock Gauge & Bars
+   ---------------------------------------------------- */
+.stock-bar-container {
+  background-color: #f1f5f9;
+  border-radius: 999px;
+  height: 10px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.stock-bar {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.6s ease;
+}
+
+.stock-critical { background: #ef4444; }
+.stock-moderate { background: #f59e0b; }
+.stock-sufficient { background: #10b981; }
+
+/* ----------------------------------------------------
+   Gamification Badges & Certificate Preview
+   ---------------------------------------------------- */
+.badge-trophy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.badge-legend {
+  background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+  color: #3730a3;
+  border: 1px solid #a5b4fc;
+}
+
+.badge-guardian {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.badge-hero {
+  background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.badge-lifesaver {
+  background: linear-gradient(135deg, #fed7aa, #fdba74);
+  color: #9a3412;
+  border: 1px solid #fb923c;
+}
+
+/* Certificate Styles */
+.certificate-frame {
+  background: #ffffff;
+  border: 12px double #8b0000;
+  padding: 40px;
+  border-radius: 8px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  position: relative;
+  text-align: center;
+}
+
+.certificate-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 16rem;
+  color: rgba(230, 57, 70, 0.04);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.certificate-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* ----------------------------------------------------
+   Quick Demo Switcher Bar
+   ---------------------------------------------------- */
+.demo-bar {
+  background: #1e293b;
+  color: #94a3b8;
+  font-size: 0.82rem;
+  padding: 8px 0;
+  border-bottom: 1px solid #334155;
+}
+
+.demo-btn {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.2s;
+}
+
+.demo-btn:hover {
+  background: #e63946;
+  color: white;
+  border-color: #e63946;
+}
+
+/* ----------------------------------------------------
+   Toast & Notifications
+   ---------------------------------------------------- */
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+}
+
+/* Interactive Map Styling */
+#campsMap, #donorsMap {
+  height: 380px;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+}
+
+/* Footer */
+.footer-custom {
+  background: #0f172a;
+  color: #94a3b8;
+  padding: 3rem 0 1.5rem;
+  margin-top: auto;
+}
+
+.footer-custom a {
+  color: #cbd5e1;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.footer-custom a:hover {
+  color: #e63946;
+}

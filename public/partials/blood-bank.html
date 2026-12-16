@@ -1,0 +1,172 @@
+<!-- Blood Banks & Live Inventory View -->
+<div class="container py-4" ng-controller="HospitalController">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <h2 class="fw-bold mb-1"><i class="bi bi-hospital text-danger me-2"></i> Blood Bank Facilities & Live Stock</h2>
+      <p class="text-muted mb-0">Real-time inventory levels, component separation stock (Whole Blood, PRBC, Platelets, FFP), and low-stock alerts.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-danger btn-sm" ng-click="fetchBloodBanks(); fetchGlobalSummary()">
+        <i class="bi bi-arrow-clockwise"></i> Refresh Stock
+      </button>
+      <button class="btn btn-blood-primary btn-sm" ng-if="$parent.currentUser.role === 'hospital' || $parent.currentUser.role === 'admin'" ng-click="openAdjustModal()">
+        <i class="bi bi-plus-slash-minus"></i> Adjust Stock (+/-)
+      </button>
+    </div>
+  </div>
+
+  <!-- Global Inventory Level Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3" ng-repeat="item in globalInventorySummary track by item.bloodGroup">
+      <div class="custom-card p-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="badge bg-danger fs-6">{{item.bloodGroup}}</span>
+          <span class="badge" ng-class="{'bg-danger': item.status === 'Critical Low', 'bg-warning text-dark': item.status === 'Moderate', 'bg-success': item.status === 'Sufficient'}">
+            {{item.status}}
+          </span>
+        </div>
+        <div class="display-6 fw-bold mb-1">{{item.totalUnits}} <span class="fs-6 text-muted fw-normal">Units</span></div>
+        <div class="stock-bar-container">
+          <div class="stock-bar" ng-class="{'stock-critical': item.status === 'Critical Low', 'stock-moderate': item.status === 'Moderate', 'stock-sufficient': item.status === 'Sufficient'}" style="width: {{item.totalUnits > 40 ? 100 : (item.totalUnits / 40) * 100}}%;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Blood Banks Directory & Detailed Facility Stock -->
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-building me-2 text-danger"></i> Blood Center Directory</h5>
+      <div class="list-group shadow-sm">
+        <button type="button" class="list-group-item list-group-item-action p-3" ng-repeat="bank in bloodBanksList" ng-class="{'active bg-danger border-danger': selectedBank._id === bank._id}" ng-click="selectBloodBank(bank)">
+          <div class="d-flex w-100 justify-content-between align-items-start">
+            <h6 class="mb-1 fw-bold">{{bank.name}}</h6>
+            <span class="badge" ng-class="selectedBank._id === bank._id ? 'bg-white text-danger' : 'bg-secondary'">{{bank.category}}</span>
+          </div>
+          <small class="d-block mb-1 opacity-75"><i class="bi bi-geo-alt"></i> {{bank.location.address}}, {{bank.location.city}}</small>
+          <small class="d-block opacity-75"><i class="bi bi-telephone"></i> {{bank.phone}} &bull; {{bank.operatingHours}}</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="col-lg-8" ng-if="selectedBank">
+      <div class="custom-card">
+        <div class="custom-card-header bg-light">
+          <div>
+            <h5 class="fw-bold mb-0 text-dark">{{selectedBank.name}} - Inventory Breakdown</h5>
+            <small class="text-muted">License: {{selectedBank.licenseNumber}} &bull; Emergency Hotline: {{selectedBank.emergencyContact}}</small>
+          </div>
+          <button class="btn btn-blood-primary btn-sm" ng-if="$parent.currentUser.role === 'hospital' || $parent.currentUser.role === 'admin'" ng-click="openAdjustModal()">
+            <i class="bi bi-plus-circle"></i> Add Batch
+          </button>
+        </div>
+
+        <div class="custom-card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-3">Blood Group</th>
+                  <th>Component</th>
+                  <th>Units Available</th>
+                  <th>Threshold</th>
+                  <th>Status</th>
+                  <th class="text-end pe-3" ng-if="$parent.currentUser.role === 'hospital' || $parent.currentUser.role === 'admin'">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr ng-repeat="inv in bankInventory track by inv._id">
+                  <td class="ps-3"><span class="badge bg-danger">{{inv.bloodGroup}}</span></td>
+                  <td>{{inv.componentType}}</td>
+                  <td><strong>{{inv.unitsAvailable}}</strong> Units</td>
+                  <td><small class="text-muted">Min: {{inv.lowStockThreshold}}</small></td>
+                  <td>
+                    <span class="badge" ng-class="{'bg-danger': inv.unitsAvailable <= inv.lowStockThreshold, 'bg-success': inv.unitsAvailable > inv.lowStockThreshold}">
+                      {{inv.unitsAvailable <= inv.lowStockThreshold ? 'Low Stock' : 'Optimal'}}
+                    </span>
+                  </td>
+                  <td class="text-end pe-3" ng-if="$parent.currentUser.role === 'hospital' || $parent.currentUser.role === 'admin'">
+                    <div class="btn-group btn-group-sm">
+                      <button class="btn btn-outline-success" ng-click="openAdjustModal(inv.bloodGroup, inv.componentType, 'add')" title="Add Stock">+</button>
+                      <button class="btn btn-outline-danger" ng-click="openAdjustModal(inv.bloodGroup, inv.componentType, 'deduct')" title="Deduct Stock">-</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr ng-if="bankInventory.length === 0">
+                  <td colspan="6" class="text-center py-4 text-muted">No inventory records configured for this facility.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stock Adjustment Modal -->
+  <div class="modal fade" id="adjustStockModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title fw-bold"><i class="bi bi-plus-slash-minus text-danger me-2"></i> Adjust Blood Bank Stock</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form ng-submit="submitStockAdjustment()">
+            <div class="mb-3">
+              <label class="form-label small fw-bold">ACTION</label>
+              <div class="d-flex gap-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" id="actAdd" value="add" ng-model="adjustForm.action">
+                  <label class="form-check-label text-success fw-bold" for="actAdd">Add Units (+)</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" id="actDeduct" value="deduct" ng-model="adjustForm.action">
+                  <label class="form-check-label text-danger fw-bold" for="actDeduct">Deduct Units (-)</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold">BLOOD GROUP</label>
+              <select class="form-select fw-bold" ng-model="adjustForm.bloodGroup" required>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold">COMPONENT TYPE</label>
+              <select class="form-select" ng-model="adjustForm.componentType">
+                <option value="Whole Blood">Whole Blood</option>
+                <option value="Packed Red Blood Cells (PRBC)">Packed Red Blood Cells (PRBC)</option>
+                <option value="Platelets (Single Donor / RDP)">Platelets (Single Donor / RDP)</option>
+                <option value="Fresh Frozen Plasma (FFP)">Fresh Frozen Plasma (FFP)</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold">NUMBER OF UNITS</label>
+              <input type="number" class="form-control" min="1" max="100" ng-model="adjustForm.units" required />
+            </div>
+
+            <div class="mb-3" ng-if="adjustForm.action === 'add'">
+              <label class="form-label small fw-bold">BATCH NUMBER</label>
+              <input type="text" class="form-control" ng-model="adjustForm.batchNumber" />
+            </div>
+
+            <button type="submit" class="btn btn-blood-primary w-100 py-2 fw-bold">
+              Confirm Stock Update
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

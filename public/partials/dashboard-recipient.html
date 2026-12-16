@@ -1,0 +1,155 @@
+<!-- Recipient / Patient Requester Dashboard View -->
+<div class="container py-4" ng-controller="RequestController">
+  <!-- Recipient Profile Header -->
+  <div class="custom-card p-4 mb-4 bg-white border-start border-danger border-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="blood-drop-avatar avatar-red" style="width: 65px; height: 65px; font-size: 1.8rem;">
+          <i class="bi bi-person-heart"></i>
+        </div>
+        <div>
+          <h3 class="fw-bold mb-1">{{currentUser.name}}</h3>
+          <div class="d-flex flex-wrap align-items-center gap-2 small text-muted">
+            <span class="badge bg-danger">{{currentUser.role | uppercase}}</span>
+            <span><i class="bi bi-geo-alt"></i> {{currentUser.location.city || 'Central City'}}, {{currentUser.location.state || 'State'}}</span>
+            <span><i class="bi bi-telephone-fill text-danger"></i> {{currentUser.phone}}</span>
+            <span><i class="bi bi-envelope"></i> {{currentUser.email}}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button class="btn btn-blood-sos btn-sm px-3" ng-click="$parent.navigate('emergency-request')">
+          <i class="bi bi-plus-circle-fill me-1"></i> New Blood Request
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recipient Navigation Tabs -->
+  <div class="custom-card mb-4">
+    <div class="card-header bg-white border-bottom p-2">
+      <ul class="nav nav-pills gap-2 flex-wrap">
+        <li class="nav-item">
+          <button class="nav-link py-2 px-3 fw-bold" ng-class="{'active bg-danger text-white': recipientTab !== 'notifications'}" ng-click="recipientTab = 'requests'; fetchMyRequests()">
+            <i class="bi bi-card-list me-1"></i> My Blood Requests ({{myRequests.length || 0}})
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link py-2 px-3 fw-bold" ng-class="{'active bg-danger text-white': recipientTab === 'notifications'}" ng-click="recipientTab = 'notifications'">
+            <i class="bi bi-bell-fill me-1"></i> Notifications & Updates
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- TAB 1: My Submitted Blood Requests -->
+  <div ng-show="recipientTab !== 'notifications'">
+    <div class="custom-card mb-4">
+      <div class="custom-card-header bg-light d-flex justify-content-between align-items-center">
+        <div>
+          <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-activity text-danger me-2"></i> Track Personal Blood Requests</h5>
+          <small class="text-muted">Real-time status, matched donors, and fulfillment progress</small>
+        </div>
+        <button class="btn btn-outline-secondary btn-sm" ng-click="fetchMyRequests()">
+          <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+      </div>
+      <div class="custom-card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3">Patient Name</th>
+                <th>Blood Needed</th>
+                <th>Hospital & Location</th>
+                <th>Units Progress</th>
+                <th>Urgency</th>
+                <th>Status</th>
+                <th>Matched Donors</th>
+                <th class="text-end pe-3">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="req in myRequests">
+                <td class="ps-3"><strong>{{req.patientName}}</strong></td>
+                <td><span class="badge bg-danger fs-6">{{req.bloodGroup}}</span> ({{req.componentType}})</td>
+                <td>{{req.hospitalName}}, {{req.city}}</td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="progress flex-grow-1" style="height: 8px; width: 60px;">
+                      <div class="progress-bar bg-success" style="width: {{(req.unitsFulfilled / req.unitsRequired) * 100}}%;"></div>
+                    </div>
+                    <span class="small fw-bold">{{req.unitsFulfilled || 0}}/{{req.unitsRequired}}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge" ng-class="{'bg-danger': req.urgencyLevel.includes('Critical'), 'bg-warning text-dark': req.urgencyLevel === 'Urgent', 'bg-secondary': req.urgencyLevel === 'Normal'}">
+                    {{req.urgencyLevel}}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge px-2 py-1 fs-6" ng-class="{
+                    'bg-warning text-dark': req.status === 'Pending',
+                    'bg-primary': req.status === 'Approved',
+                    'bg-danger': req.status === 'Rejected',
+                    'bg-success': req.status === 'Completed' || req.status === 'Fulfilled',
+                    'bg-info text-dark': req.status === 'In Progress' || req.status === 'Matched',
+                    'bg-secondary': req.status === 'Cancelled'
+                  }">
+                    {{req.status}}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge bg-light text-dark border">{{(req.matchedDonors || []).length}} Donors Contacted</span>
+                </td>
+                <td class="text-end pe-3">
+                  <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-danger" ng-click="reBroadcastSOS(req._id)" title="Re-alert Donors">
+                      <i class="bi bi-broadcast"></i> Re-Alert
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr ng-if="myRequests.length === 0">
+                <td colspan="8" class="text-center py-5 text-muted">
+                  <i class="bi bi-inbox fs-1 d-block mb-2 text-muted"></i>
+                  <h6>No blood requests posted yet</h6>
+                  <p class="small">Click "New Blood Request" to dispatch an emergency SOS to nearby donors.</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: Notifications & Status Updates -->
+  <div ng-show="recipientTab === 'notifications'">
+    <div class="custom-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+        <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-bell-fill text-danger me-2"></i> Recipient Notifications & Updates</h5>
+        <button class="btn btn-outline-secondary btn-sm" ng-click="$parent.markAllNotificationsRead()">
+          Mark All Read
+        </button>
+      </div>
+
+      <div class="list-group">
+        <div class="list-group-item p-3" ng-repeat="n in $parent.notificationsList" ng-class="{'bg-light': !n.isRead}">
+          <div class="d-flex w-100 justify-content-between align-items-start">
+            <h6 class="mb-1 fw-bold" ng-class="{'text-danger': n.type === 'EMERGENCY_SOS', 'text-primary': n.type !== 'EMERGENCY_SOS'}">
+              {{n.title}}
+            </h6>
+            <small class="text-muted">{{n.createdAt | timeAgo}}</small>
+          </div>
+          <p class="mb-1 small text-secondary">{{n.message}}</p>
+        </div>
+        <div class="text-center py-4 text-muted" ng-if="$parent.notificationsList.length === 0">
+          No notifications available.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

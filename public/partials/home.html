@@ -1,0 +1,250 @@
+<!-- Home Landing Page -->
+<div>
+  <!-- Hero Section -->
+  <section class="hero-section text-white">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-7">
+          <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-danger bg-opacity-25 border border-danger mb-3">
+            <span class="pulse-circle"></span>
+            <span class="small fw-bold text-light">Real-Time Emergency Blood Dispatch</span>
+          </div>
+          <h1 class="display-4 fw-extrabold mb-3 lh-sm">
+            Every Drop Saves Lives. <br>
+            <span class="text-danger text-gradient">Find Donors in Minutes.</span>
+          </h1>
+          <p class="lead text-light text-opacity-75 mb-4">
+            Connect directly with verified blood donors, local blood banks, and mobile donation drives. Instant algorithmic matching by ABO/Rh compatibility and proximity.
+          </p>
+          <div class="d-flex flex-wrap gap-3 mb-4">
+            <button class="btn btn-blood-sos btn-lg px-4" ng-click="navigate('emergency-request')">
+              <i class="bi bi-exclamation-triangle-fill me-2"></i> Request Blood Urgently
+            </button>
+            <button class="btn btn-outline-light btn-lg px-4" ng-click="navigate('donors')">
+              <i class="bi bi-search me-2"></i> Search Donors Directory
+            </button>
+          </div>
+
+          <!-- Quick Stat Badges -->
+          <div class="row g-3 pt-3">
+            <div class="col-6 col-md-3">
+              <div class="hero-stats-card text-center">
+                <h3 class="fw-bold text-danger mb-0">{{globalStats.totalDonors || 120}}+</h3>
+                <div class="small text-muted">Active Donors</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="hero-stats-card text-center">
+                <h3 class="fw-bold text-warning mb-0">{{globalStats.activeEmergencies || 4}}</h3>
+                <div class="small text-muted">Active Emergencies</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="hero-stats-card text-center">
+                <h3 class="fw-bold text-success mb-0">{{globalStats.totalUnitsCollected || 450}}</h3>
+                <div class="small text-muted">Units Donated</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="hero-stats-card text-center">
+                <h3 class="fw-bold text-info mb-0">{{globalStats.totalLivesImpacted || 1350}}+</h3>
+                <div class="small text-muted">Lives Saved</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side Quick Search & SOS Card -->
+        <div class="col-lg-5" ng-controller="DonorController">
+          <div class="custom-card shadow-lg border-0">
+            <div class="p-4 bg-danger text-white">
+              <div class="d-flex align-items-center justify-content-between">
+                <div>
+                  <h4 class="fw-bold mb-0"><i class="bi bi-search-heart"></i> Instant Donor Finder</h4>
+                  <small class="text-white-50">Filter by ABO group & city</small>
+                </div>
+                <div class="badge bg-white text-danger fw-bold fs-6">Verified Donors</div>
+              </div>
+            </div>
+            <div class="p-4">
+              <form ng-submit="fetchDonors(); $parent.navigate('donors')">
+                <div class="mb-3">
+                  <label class="form-label fw-bold small text-muted">SELECT REQUIRED BLOOD GROUP</label>
+                  <select class="form-select form-select-lg fw-bold text-danger" ng-model="filters.bloodGroup">
+                    <option value="All">All Blood Groups</option>
+                    <option value="A+">A+ (A Positive)</option>
+                    <option value="A-">A- (A Negative)</option>
+                    <option value="B+">B+ (B Positive)</option>
+                    <option value="B-">B- (B Negative)</option>
+                    <option value="AB+">AB+ (Universal Recipient)</option>
+                    <option value="AB-">AB- (AB Negative)</option>
+                    <option value="O+">O+ (O Positive)</option>
+                    <option value="O-">O- (Universal Donor)</option>
+                  </select>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label fw-bold small text-muted">CITY / LOCALITY</label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-geo-alt"></i></span>
+                    <input type="text" class="form-control" placeholder="e.g. New York, Los Angeles..." ng-model="filters.city" />
+                  </div>
+                </div>
+
+                <div class="form-check mb-4">
+                  <input class="form-check-input" type="checkbox" id="homeIncludeCompat" ng-model="filters.includeCompatible" />
+                  <label class="form-check-label small" for="homeIncludeCompat">
+                    Include scientifically compatible blood types
+                  </label>
+                </div>
+
+                <button type="submit" class="btn btn-blood-primary w-100 py-2 fs-6 fw-bold">
+                  <i class="bi bi-search me-1"></i> Find Available Donors
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Blood Compatibility Matrix Section -->
+  <section class="py-5 bg-white border-bottom">
+    <div class="container">
+      <div class="text-center max-w-xl mx-auto mb-5">
+        <span class="badge bg-danger bg-opacity-10 text-danger fw-bold px-3 py-1 mb-2">MEDICAL SCIENCE</span>
+        <h2 class="fw-bold">Blood Group Compatibility Matrix</h2>
+        <p class="text-muted">Understand which donor blood types are safe for each recipient.</p>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover text-center align-middle shadow-sm">
+          <thead class="table-dark">
+            <tr>
+              <th class="py-3">Recipient Type</th>
+              <th class="py-3">Can Receive From (Compatible Donors)</th>
+              <th class="py-3">Can Donate To</th>
+              <th class="py-3">Special Classification</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge bg-danger fs-6">O-</span></td>
+              <td><span class="badge bg-secondary">O- only</span></td>
+              <td><span class="badge bg-success">All Blood Types (A+, A-, B+, B-, AB+, AB-, O+, O-)</span></td>
+              <td><strong class="text-danger"><i class="bi bi-star-fill"></i> Universal Red Cell Donor</strong></td>
+            </tr>
+            <tr>
+              <td><span class="badge bg-danger fs-6">O+</span></td>
+              <td><span class="badge bg-light text-dark border">O+, O-</span></td>
+              <td><span class="badge bg-light text-dark border">O+, A+, B+, AB+</span></td>
+              <td>Common & High Demand</td>
+            </tr>
+            <tr>
+              <td><span class="badge bg-danger fs-6">A-</span></td>
+              <td><span class="badge bg-light text-dark border">A-, O-</span></td>
+              <td><span class="badge bg-light text-dark border">A-, A+, AB-, AB+</span></td>
+              <td>Rare Rh-Negative Group</td>
+            </tr>
+            <tr>
+              <td><span class="badge bg-danger fs-6">A+</span></td>
+              <td><span class="badge bg-light text-dark border">A+, A-, O+, O-</span></td>
+              <td><span class="badge bg-light text-dark border">A+, AB+</span></td>
+              <td>Standard Compatibility</td>
+            </tr>
+            <tr>
+              <td><span class="badge bg-danger fs-6">B-</span></td>
+              <td><span class="badge bg-light text-dark border">B-, O-</span></td>
+              <td><span class="badge bg-light text-dark border">B-, B+, AB-, AB+</span></td>
+              <td>Rare Rh-Negative Group</td>
+            </tr>
+            <tr>
+              <td><span class="badge bg-danger fs-6">B+</span></td>
+              <td><span class="badge bg-light text-dark border">B+, B-, O+, O-</span></td>
+              <td><span class="badge bg-light text-dark border">B+, AB+</span></td>
+              <td>Standard Compatibility</td>
+            </tr>
+            <tr>
+              <td><span class="badge bg-danger fs-6">AB-</span></td>
+              <td><span class="badge bg-light text-dark border">AB-, A-, B-, O-</span></td>
+              <td><span class="badge bg-light text-dark border">AB-, AB+</span></td>
+              <td>Rare Blood Group</td>
+            </tr>
+            <tr>
+              <td><span class="badge bg-danger fs-6">AB+</span></td>
+              <td><span class="badge bg-success">All Blood Types (Universal Recipient)</span></td>
+              <td><span class="badge bg-secondary">AB+ only</span></td>
+              <td><strong class="text-primary"><i class="bi bi-star-fill"></i> Universal Recipient</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works & Key Features Section -->
+  <section class="py-5 bg-light">
+    <div class="container">
+      <div class="text-center mb-5">
+        <span class="badge bg-danger bg-opacity-10 text-danger fw-bold px-3 py-1 mb-2">SYSTEM WORKFLOW</span>
+        <h2 class="fw-bold">How The Emergency Network Operates</h2>
+        <p class="text-muted">A seamless, life-saving pipeline connecting patients and donors in real time.</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="custom-card h-100 p-4 text-center">
+            <div class="blood-drop-avatar avatar-red mx-auto mb-3">
+              <i class="bi bi-broadcast-pin fs-3"></i>
+            </div>
+            <h5 class="fw-bold">1. Emergency SOS Broadcast</h5>
+            <p class="text-muted small">
+              Hospital or recipient posts an emergency request with required blood units and urgency level.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="custom-card h-100 p-4 text-center">
+            <div class="blood-drop-avatar avatar-gold mx-auto mb-3">
+              <i class="bi bi-cpu fs-3"></i>
+            </div>
+            <h5 class="fw-bold">2. Smart Algorithmic Match</h5>
+            <p class="text-muted small">
+              The engine matches compatible donors by ABO/Rh group and geo-location, dispatching instant notifications.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="custom-card h-100 p-4 text-center">
+            <div class="blood-drop-avatar avatar-red mx-auto mb-3">
+              <i class="bi bi-award-fill fs-3"></i>
+            </div>
+            <h5 class="fw-bold">3. Life Saved & Certificate</h5>
+            <p class="text-muted small">
+              Donor donates at facility; hospital verifies fulfillment and issues a digital Appreciation Certificate & points.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Call to Action Banner -->
+  <section class="py-5 bg-danger text-white text-center">
+    <div class="container py-3">
+      <h2 class="display-6 fw-bold mb-3">Ready to Become a Life Saver?</h2>
+      <p class="lead mb-4 opacity-90">Join our network of voluntary blood donors and help save lives during critical emergencies.</p>
+      <div class="d-flex justify-content-center gap-3">
+        <button class="btn btn-light btn-lg fw-bold text-danger px-4" ng-click="navigate('register')">
+          <i class="bi bi-heart-fill me-2 text-danger"></i> Register as Donor
+        </button>
+        <button class="btn btn-outline-light btn-lg fw-bold px-4" ng-click="navigate('eligibility')">
+          <i class="bi bi-clipboard2-check me-2"></i> Take Eligibility Quiz
+        </button>
+      </div>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,1152 @@
+<!-- Hospital & Blood Bank Staff Dashboard View -->
+<div class="container py-4" ng-controller="HospitalController">
+  <!-- Hospital Facility Header Card -->
+  <div class="custom-card p-4 mb-4 bg-white border-start border-danger border-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="blood-drop-avatar avatar-red" style="width: 65px; height: 65px; font-size: 1.8rem;">
+          <i class="bi bi-hospital"></i>
+        </div>
+        <div>
+          <h3 class="fw-bold mb-1">{{hospitalProfileForm.hospitalInfo.facilityName || hospitalBankInfo.name || currentUser.name}}</h3>
+          <div class="d-flex flex-wrap align-items-center gap-2 small text-muted">
+            <span class="badge bg-danger">{{currentUser.role | uppercase}}</span>
+            <span class="badge bg-success" ng-if="currentUser.isVerified"><i class="bi bi-patch-check-fill"></i> Verified Facility</span>
+            <span class="badge bg-warning text-dark" ng-if="!currentUser.isVerified"><i class="bi bi-clock-history"></i> Verification Pending</span>
+            <span><i class="bi bi-card-checklist"></i> License: <strong>{{hospitalProfileForm.hospitalInfo.licenseNumber || hospitalBankInfo.licenseNumber || 'BB-LIC-XXXX'}}</strong></span>
+            <span><i class="bi bi-geo-alt"></i> {{hospitalProfileForm.location.city || 'Central City'}}, {{hospitalProfileForm.location.state || 'State'}}</span>
+            <span><i class="bi bi-telephone-fill text-danger"></i> 24/7 Hotline: <strong>{{hospitalProfileForm.hospitalInfo.emergencyPhone || currentUser.phone}}</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button class="btn btn-blood-sos btn-sm px-3" ng-click="hospitalTab = 'create-request'">
+          <i class="bi bi-plus-circle-fill me-1"></i> New Blood Request
+        </button>
+        <button class="btn btn-outline-danger btn-sm px-3" ng-click="openAdjustModal()">
+          <i class="bi bi-plus-slash-minus me-1"></i> Update Stock
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hospital Dashboard Navigation Tabs -->
+  <div class="custom-card mb-4">
+    <div class="card-header bg-white border-bottom p-2">
+      <ul class="nav nav-pills gap-2 flex-wrap">
+        <li class="nav-item">
+          <button class="nav-link py-2 px-3 fw-bold" ng-class="{'active bg-danger text-white': hospitalTab === 'overview'}" ng-click="hospitalTab = 'overview'; fetchDashboardStats()">
+            <i class="bi bi-graph-up me-1"></i> Overview
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link py-2 px-3 fw-bold" ng-class="{'active bg-danger text-white': hospitalTab === 'inventory'}" ng-click="hospitalTab = 'inventory'; fetchHospitalInventory(); fetchTransactions()">
+            <i class="bi bi-database me-1"></i> Blood Inventory
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link py-2 px-3 fw-bold" ng-class="{'active bg-danger text-white': hospitalTab === 'incoming-requests'}" ng-click="hospitalTab = 'incoming-requests'; fetchIncomingRequests()">
+            <i class="bi bi-inbox-fill me-1"></i> Incoming Requests ({{incomingRequests.length || 0}})
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link py-2 px-3 fw-bold" ng-class="{'active bg-danger text-white': hospitalTab === 'donors'}" ng-click="hospitalTab = 'donors'; searchDonors()">
+            <i class="bi bi-search me-1"></i> Donor Search
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link py-2 px-3 fw-bold" ng-class="{'active bg-danger text-white': hospitalTab === 'emergency-alerts'}" ng-click="hospitalTab = 'emergency-alerts'; fetchEmergencyAlerts()">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i> Emergency Alerts ({{dashboardStats.activeEmergencyAlerts || 0}})
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link py-2 px-3 fw-bold" ng-class="{'active bg-danger text-white': hospitalTab === 'request-history'}" ng-click="hospitalTab = 'request-history'; fetchIncomingRequests()">
+            <i class="bi bi-clock-history me-1"></i> Request History
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link py-2 px-3 fw-bold" ng-class="{'active bg-danger text-white': hospitalTab === 'notifications'}" ng-click="hospitalTab = 'notifications'">
+            <i class="bi bi-bell-fill me-1"></i> Notifications
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link py-2 px-3 fw-bold" ng-class="{'active bg-danger text-white': hospitalTab === 'profile'}" ng-click="hospitalTab = 'profile'; initHospitalProfile()">
+            <i class="bi bi-gear-fill me-1"></i> Hospital Profile
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- TAB 1: OVERVIEW & LIVE SUMMARY CARDS                           -->
+  <!-- ============================================================== -->
+  <div ng-show="hospitalTab === 'overview'">
+    <!-- Summary KPI Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="custom-card p-3 text-center border-start border-success border-4">
+          <div class="text-muted small fw-bold">TOTAL UNITS AVAILABLE</div>
+          <div class="display-6 fw-bold text-success my-1">{{dashboardStats.totalUnitsAvailable || 0}}</div>
+          <div class="small text-muted"><i class="bi bi-lock-fill text-warning"></i> {{dashboardStats.totalUnitsReserved || 0}} Units Reserved</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="custom-card p-3 text-center border-start border-warning border-4">
+          <div class="text-muted small fw-bold">PENDING REQUESTS</div>
+          <div class="display-6 fw-bold text-warning my-1">{{dashboardStats.pendingRequests || 0}}</div>
+          <div class="small text-muted"><i class="bi bi-hourglass-split"></i> Awaiting Stock Check</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="custom-card p-3 text-center border-start border-danger border-4">
+          <div class="text-muted small fw-bold">URGENT & CRITICAL SOS</div>
+          <div class="display-6 fw-bold text-danger my-1">{{dashboardStats.urgentRequests || 0}}</div>
+          <div class="small text-danger"><i class="bi bi-exclamation-octagon"></i> Immediate Priority</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="custom-card p-3 text-center border-start border-primary border-4">
+          <div class="text-muted small fw-bold">REQUESTS APPROVED</div>
+          <div class="display-6 fw-bold text-primary my-1">{{dashboardStats.approvedRequests || 0}}</div>
+          <div class="small text-muted"><i class="bi bi-check2-circle"></i> Ready for Issuance</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4">
+        <div class="custom-card p-3 text-center border-start border-info border-4">
+          <div class="text-muted small fw-bold">DONOR COORDINATION</div>
+          <div class="display-6 fw-bold text-info my-1">{{dashboardStats.coordinatingRequests || 0}}</div>
+          <div class="small text-muted"><i class="bi bi-broadcast"></i> Requests in Donor Matching</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4">
+        <div class="custom-card p-3 text-center border-start border-danger border-4" ng-class="{'bg-danger-subtle': dashboardStats.lowStockCount > 0}">
+          <div class="text-muted small fw-bold">LOW STOCK WARNINGS</div>
+          <div class="display-6 fw-bold text-danger my-1">{{dashboardStats.lowStockCount || 0}}</div>
+          <div class="small text-danger fw-bold" ng-if="dashboardStats.lowStockGroups.length > 0">
+            Groups: {{dashboardStats.lowStockGroups.join(', ')}}
+          </div>
+          <div class="small text-muted" ng-if="dashboardStats.lowStockGroups.length === 0">All Groups Above Threshold</div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="custom-card p-3 text-center border-start border-warning border-4">
+          <div class="text-muted small fw-bold">EXPIRING UNITS (&le; 7 DAYS)</div>
+          <div class="display-6 fw-bold text-warning my-1">{{dashboardStats.expiringUnitsCount || 0}}</div>
+          <div class="small text-muted"><i class="bi bi-calendar-x"></i> Monitor Shelf-Life</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Blood Group Stock Breakdown Cards -->
+    <div class="custom-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-droplet-half text-danger me-2"></i> Current Stock Availability by Blood Group</h5>
+        <button class="btn btn-outline-secondary btn-sm" ng-click="fetchDashboardStats()">
+          <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+      </div>
+      <div class="row g-3">
+        <div class="col-6 col-md-3" ng-repeat="grp in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']">
+          <div class="p-3 border rounded text-center" ng-class="{'border-danger bg-danger-subtle': (dashboardStats.stockByGroup[grp].available || 0) <= 5, 'bg-light': (dashboardStats.stockByGroup[grp].available || 0) > 5}">
+            <div class="badge bg-danger fs-6 mb-2">{{grp}}</div>
+            <div class="fs-4 fw-bold text-dark">{{dashboardStats.stockByGroup[grp].available || 0}} <small class="fs-6 text-muted">Available</small></div>
+            <div class="small text-muted">{{dashboardStats.stockByGroup[grp].reserved || 0}} Reserved</div>
+            <div class="mt-2" ng-if="(dashboardStats.stockByGroup[grp].available || 0) <= 5">
+              <span class="badge bg-danger text-white"><i class="bi bi-exclamation-triangle"></i> Low Stock</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- TAB 2: BLOOD INVENTORY MANAGEMENT                              -->
+  <!-- ============================================================== -->
+  <div ng-show="hospitalTab === 'inventory'">
+    <!-- Inventory Controls Bar -->
+    <div class="custom-card p-3 mb-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+          <label class="form-label small fw-bold text-muted mb-0">FILTER BLOOD GROUP:</label>
+          <select class="form-select form-select-sm fw-bold w-auto" ng-model="inventoryFilter.bloodGroup" ng-change="fetchHospitalInventory()">
+            <option value="All">All 8 Blood Groups</option>
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+          </select>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary btn-sm" ng-click="fetchHospitalInventory(); fetchTransactions()">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+          </button>
+          <button class="btn btn-danger btn-sm" ng-click="openAdjustModal(null, null, 'add')">
+            <i class="bi bi-plus-circle me-1"></i> Add Received Blood Units
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inventory Table -->
+    <div class="custom-card mb-4">
+      <div class="custom-card-header bg-light d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-database text-danger me-2"></i> Hospital Facility Stock Levels</h5>
+        <span class="badge bg-light text-dark border">{{hospitalInventory.length || 0}} Records</span>
+      </div>
+      <div class="custom-card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3">Blood Group</th>
+                <th>Component Type</th>
+                <th>Available Units</th>
+                <th>Reserved Units</th>
+                <th>Usable Status</th>
+                <th>Batches & Shelf-Life</th>
+                <th class="text-end pe-3">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="item in hospitalInventory">
+                <td class="ps-3">
+                  <span class="badge bg-danger fs-6">{{item.bloodGroup}}</span>
+                </td>
+                <td><strong>{{item.componentType}}</strong></td>
+                <td>
+                  <span class="fs-5 fw-bold" ng-class="{'text-danger': item.unitsAvailable <= item.lowStockThreshold, 'text-success': item.unitsAvailable > item.lowStockThreshold}">
+                    {{item.unitsAvailable}}
+                  </span> Units
+                </td>
+                <td>
+                  <span class="badge bg-warning text-dark"><i class="bi bi-lock-fill"></i> {{item.unitsReserved}} Reserved</span>
+                </td>
+                <td>
+                  <span class="badge" ng-class="{'bg-danger': item.unitsAvailable <= item.lowStockThreshold, 'bg-success': item.unitsAvailable > item.lowStockThreshold}">
+                    {{item.unitsAvailable <= item.lowStockThreshold ? 'Low Stock Warning' : 'Sufficient'}}
+                  </span>
+                  <span class="badge bg-danger text-white ms-1" ng-if="item.expiredUnits > 0">
+                    {{item.expiredUnits}} Expired
+                  </span>
+                  <span class="badge bg-warning text-dark ms-1" ng-if="item.soonExpiringUnits > 0">
+                    {{item.soonExpiringUnits}} Expiring Soon
+                  </span>
+                </td>
+                <td>
+                  <small class="text-muted d-block" ng-repeat="b in (item.batches || []).slice(-2)">
+                    <code>{{b.batchNumber}}</code> (Exp: {{b.expiryDate | date:'shortDate'}})
+                  </small>
+                  <small class="text-muted" ng-if="!item.batches || item.batches.length === 0">No batch details recorded</small>
+                </td>
+                <td class="text-end pe-3">
+                  <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-success" ng-click="openAdjustModal(item.bloodGroup, item.componentType, 'add')" title="Add Stock">
+                      <i class="bi bi-plus"></i> Add
+                    </button>
+                    <button class="btn btn-outline-danger" ng-click="openAdjustModal(item.bloodGroup, item.componentType, 'deduct')" title="Deduct Stock">
+                      <i class="bi bi-dash"></i> Deduct
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr ng-if="hospitalInventory.length === 0 && !loadingInventory">
+                <td colspan="7" class="text-center py-4 text-muted">
+                  No inventory records found for this facility. Click "Add Received Blood Units" to initialize stock.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inventory Transaction Audit Trail -->
+    <div class="custom-card mb-4">
+      <div class="custom-card-header bg-light d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-receipt text-danger me-2"></i> Inventory Transaction Audit Trail</h5>
+        <small class="text-muted">Atomic log of all additions, reservations, issuances, and deductions</small>
+      </div>
+      <div class="custom-card-body p-0">
+        <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+          <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light sticky-top">
+              <tr>
+                <th class="ps-3">Timestamp</th>
+                <th>Type</th>
+                <th>Blood Group</th>
+                <th>Units</th>
+                <th>Reason / Related Request</th>
+                <th>Performed By</th>
+                <th class="pe-3">Snapshot After</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="tx in inventoryTransactions">
+                <td class="ps-3 text-muted">{{tx.createdAt | date:'short'}}</td>
+                <td>
+                  <span class="badge" ng-class="{
+                    'bg-success': tx.transactionType === 'RECEIVE' || tx.transactionType === 'ADJUST_ADD',
+                    'bg-warning text-dark': tx.transactionType === 'RESERVE',
+                    'bg-primary': tx.transactionType === 'ISSUE',
+                    'bg-danger': tx.transactionType === 'ADJUST_DEDUCT' || tx.transactionType === 'EXPIRE_DISCARD',
+                    'bg-secondary': tx.transactionType === 'UNRESERVE'
+                  }">
+                    {{tx.transactionType}}
+                  </span>
+                </td>
+                <td><span class="badge bg-danger">{{tx.bloodGroup}}</span> {{tx.componentType}}</td>
+                <td><strong>{{tx.units}}</strong> Unit(s)</td>
+                <td>
+                  <div>{{tx.reason}}</div>
+                  <div class="text-muted small" ng-if="tx.relatedRequest">Req: {{tx.relatedRequest.patientName}} ({{tx.relatedRequest.status}})</div>
+                </td>
+                <td>{{tx.performedBy.name || 'Staff'}} ({{tx.performedBy.role}})</td>
+                <td class="pe-3">
+                  <span class="text-success fw-bold">{{tx.stockSnapshotAfter.unitsAvailable || 0}} Avail</span> &bull; 
+                  <span class="text-warning fw-bold">{{tx.stockSnapshotAfter.unitsReserved || 0}} Rsvd</span>
+                </td>
+              </tr>
+              <tr ng-if="inventoryTransactions.length === 0 && !loadingTransactions">
+                <td colspan="7" class="text-center py-4 text-muted">
+                  No transaction audit records logged yet.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- TAB 3: INCOMING REQUESTS & "CHECK STOCK FIRST" WORKFLOW        -->
+  <!-- ============================================================== -->
+  <div ng-show="hospitalTab === 'incoming-requests'">
+    <!-- Filter Controls Bar -->
+    <div class="custom-card p-3 mb-3">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-3">
+          <select class="form-select form-select-sm" ng-model="requestFilters.status" ng-change="fetchIncomingRequests()">
+            <option value="All">All Statuses</option>
+            <option value="Pending">Pending Review</option>
+            <option value="Approved">Approved (Reserved)</option>
+            <option value="Matched">Coordinating Donors</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <select class="form-select form-select-sm" ng-model="requestFilters.urgencyLevel" ng-change="fetchIncomingRequests()">
+            <option value="All">All Urgency Levels</option>
+            <option value="Critical - Immediate SOS">Critical - Immediate SOS</option>
+            <option value="Urgent">Urgent</option>
+            <option value="Normal">Normal</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <input type="text" class="form-control form-control-sm" placeholder="Search patient, hospital, city..." ng-model="requestFilters.search" ng-change="fetchIncomingRequests()" />
+        </div>
+        <div class="col-md-2 text-end">
+          <button class="btn btn-outline-secondary btn-sm w-100" ng-click="fetchIncomingRequests()">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Requests Table -->
+    <div class="custom-card mb-4">
+      <div class="custom-card-header bg-light d-flex justify-content-between align-items-center">
+        <div>
+          <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-activity text-danger me-2"></i> Incoming Recipient Blood Requests</h5>
+          <small class="text-muted">Mandatory Workflow: Check Usable Stock First &rarr; Reserve Stock OR Trigger Emergency Donor Coordination</small>
+        </div>
+        <span class="badge bg-light text-dark border">{{incomingRequests.length || 0}} Requests</span>
+      </div>
+
+      <div class="custom-card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3">Patient & Contact</th>
+                <th>Blood Needed</th>
+                <th>Urgency</th>
+                <th>Units Progress</th>
+                <th>Status</th>
+                <th>Usable Stock Check</th>
+                <th class="text-end pe-3">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="req in incomingRequests">
+                <td class="ps-3">
+                  <strong>{{req.patientName}}</strong>
+                  <div class="small text-muted">{{req.hospitalName}}, {{req.city}} &bull; {{req.contactPhone}}</div>
+                </td>
+                <td>
+                  <span class="badge bg-danger fs-6">{{req.bloodGroup}}</span>
+                  <div class="small text-muted">{{req.componentType}}</div>
+                </td>
+                <td>
+                  <span class="badge" ng-class="{'bg-danger': req.urgencyLevel.includes('Critical'), 'bg-warning text-dark': req.urgencyLevel === 'Urgent', 'bg-secondary': req.urgencyLevel === 'Normal'}">
+                    {{req.urgencyLevel}}
+                  </span>
+                </td>
+                <td>
+                  <div><strong>{{req.unitsFulfilled || 0}} / {{req.unitsRequired}}</strong> Units</div>
+                  <div class="small text-warning" ng-if="req.unitsReserved > 0">
+                    <i class="bi bi-lock-fill"></i> {{req.unitsReserved}} Reserved
+                  </div>
+                </td>
+                <td>
+                  <span class="badge px-2 py-1 fs-6" ng-class="{
+                    'bg-warning text-dark': req.status === 'Pending',
+                    'bg-primary': req.status === 'Approved',
+                    'bg-danger': req.status === 'Rejected',
+                    'bg-success': req.status === 'Completed' || req.status === 'Fulfilled',
+                    'bg-info text-dark': req.status === 'In Progress' || req.status === 'Matched',
+                    'bg-secondary': req.status === 'Cancelled'
+                  }">
+                    {{req.status}}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge bg-success" ng-if="req.hasSufficientStock">
+                    <i class="bi bi-check-circle"></i> In Stock ({{req.hospitalInventoryAvailable}} Avail)
+                  </span>
+                  <span class="badge bg-danger" ng-if="!req.hasSufficientStock">
+                    <i class="bi bi-exclamation-triangle"></i> Shortage ({{req.hospitalInventoryShortage}} Needed)
+                  </span>
+                </td>
+                <td class="text-end pe-3">
+                  <div class="btn-group btn-group-sm">
+                    <!-- Core Action: Check Stock First Modal Trigger -->
+                    <button class="btn btn-primary" ng-click="openCheckStockModal(req)" title="Check Available Stock">
+                      <i class="bi bi-search"></i> Check Stock
+                    </button>
+                    <!-- Issue blood units if reserved -->
+                    <button class="btn btn-success" ng-if="req.unitsReserved > 0 || req.status === 'Approved'" ng-click="openIssueModal(req)" title="Issue Reserved Blood Units">
+                      <i class="bi bi-box-arrow-right"></i> Issue Blood
+                    </button>
+                    <!-- Reject request -->
+                    <button class="btn btn-outline-danger" ng-if="req.status === 'Pending'" ng-click="openRejectModal(req)" title="Reject Request">
+                      <i class="bi bi-x-circle"></i>
+                    </button>
+                    <!-- Cancel request if owner -->
+                    <button class="btn btn-outline-secondary" ng-if="req.status === 'Pending' || req.status === 'Approved'" ng-click="cancelRequest(req._id)" title="Cancel Request">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr ng-if="incomingRequests.length === 0 && !loadingIncoming">
+                <td colspan="7" class="text-center py-5 text-muted">
+                  <i class="bi bi-inbox fs-1 d-block mb-2 text-muted"></i>
+                  <h6>No requests found matching criteria</h6>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- TAB 4: DONOR SEARCH & DIRECT NOTIFICATION                     -->
+  <!-- ============================================================== -->
+  <div ng-show="hospitalTab === 'donors'">
+    <!-- Search Controls -->
+    <div class="custom-card p-3 mb-3">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label small fw-bold text-muted">BLOOD GROUP</label>
+          <select class="form-select form-select-sm fw-bold" ng-model="donorFilters.bloodGroup" ng-change="searchDonors()">
+            <option value="All">All Blood Groups</option>
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold text-muted">CITY / AREA</label>
+          <input type="text" class="form-control form-control-sm" placeholder="Filter by city..." ng-model="donorFilters.city" ng-change="searchDonors()" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold text-muted">DONOR NAME</label>
+          <input type="text" class="form-control form-control-sm" placeholder="Search donor name..." ng-model="donorFilters.search" ng-change="searchDonors()" />
+        </div>
+        <div class="col-md-3">
+          <button class="btn btn-blood-primary btn-sm w-100" ng-click="searchDonors()">
+            <i class="bi bi-search"></i> Search Registered Donors
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Donors List Grid -->
+    <div class="row g-3">
+      <div class="col-md-6 col-lg-4" ng-repeat="d in donorsList">
+        <div class="custom-card p-3 h-100">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge bg-danger fs-6">{{d.bloodGroup}}</span>
+            <div class="text-truncate">
+              <strong class="d-block text-dark">{{d.name}}</strong>
+              <small class="text-muted"><i class="bi bi-geo-alt"></i> {{d.location.city}}, {{d.location.state}}</small>
+            </div>
+          </div>
+          <div class="small text-muted mb-2">
+            <div><i class="bi bi-patch-check text-warning"></i> {{d.badge || 'Newbie Donor'}} &bull; {{d.donationCount || 0}} donations</div>
+            <div><i class="bi bi-telephone"></i> <a href="tel:{{d.phone}}" class="text-danger">{{d.phone}}</a></div>
+            <div ng-if="d.lastDonationDate"><i class="bi bi-clock-history"></i> Last Donated: {{d.lastDonationDate | date:'mediumDate'}}</div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center border-top pt-2">
+            <span class="badge" ng-class="d.availableToDonate ? 'bg-success' : 'bg-secondary'">
+              {{d.availableToDonate ? 'Available to Donate' : 'Unavailable'}}
+            </span>
+            <button class="btn btn-outline-danger btn-sm py-1" ng-click="viewDonorDetails(d._id)">
+              <i class="bi bi-eye"></i> View Profile
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 text-center py-5 text-muted" ng-if="donorsList.length === 0 && !loadingDonors">
+        No donors found matching criteria.
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- TAB 5: EMERGENCY ALERTS (SCENARIO B SHORTAGE MANAGEMENT)       -->
+  <!-- ============================================================== -->
+  <div ng-show="hospitalTab === 'emergency-alerts'">
+    <div class="custom-card mb-4">
+      <div class="custom-card-header bg-light d-flex justify-content-between align-items-center">
+        <div>
+          <h5 class="fw-bold mb-0 text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i> Active Emergency Coordination Cases</h5>
+          <small class="text-muted">Triggered when hospital stock is insufficient. Tracks SOS broadcasts and donor response coordination.</small>
+        </div>
+        <button class="btn btn-outline-secondary btn-sm" ng-click="fetchEmergencyAlerts()">
+          <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+      </div>
+
+      <div class="custom-card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3">Patient & Request ID</th>
+                <th>Blood Needed</th>
+                <th>Stock Shortage</th>
+                <th>Donors Notified</th>
+                <th>Alert Status</th>
+                <th>Last Dispatched</th>
+                <th class="text-end pe-3">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="alt in emergencyAlertsList">
+                <td class="ps-3">
+                  <strong>{{alt.relatedRequest.patientName || 'Emergency Patient'}}</strong>
+                  <div class="small text-muted">Req #{{alt.relatedRequest._id.slice(-6) || alt.relatedRequest.slice(-6)}} &bull; {{alt.hospitalFacilityName}}</div>
+                </td>
+                <td>
+                  <span class="badge bg-danger fs-6">{{alt.bloodGroup}}</span> ({{alt.componentType}})
+                </td>
+                <td>
+                  <span class="badge bg-danger fs-6">{{alt.shortageUnits}} Units Short</span>
+                  <div class="small text-muted">{{alt.usableStockAtAlert}} in stock at alert</div>
+                </td>
+                <td>
+                  <span class="badge bg-info text-dark">{{alt.notifiedDonorsCount}} Donors Alerted</span>
+                  <div class="small text-muted">Dispatched {{alt.alertCount}} time(s)</div>
+                </td>
+                <td>
+                  <span class="badge px-2 py-1" ng-class="{
+                    'bg-danger': alt.status === 'OPEN',
+                    'bg-warning text-dark': alt.status === 'COORDINATING',
+                    'bg-info text-dark': alt.status === 'PARTIALLY_RESOLVED',
+                    'bg-success': alt.status === 'RESOLVED',
+                    'bg-secondary': alt.status === 'CANCELLED'
+                  }">
+                    {{alt.status}}
+                  </span>
+                </td>
+                <td><small class="text-muted">{{alt.lastAlertSentAt | date:'short'}}</small></td>
+                <td class="text-end pe-3">
+                  <div class="btn-group btn-group-sm">
+                    <!-- Deliberate Re-Alert Action -->
+                    <button class="btn btn-outline-danger" ng-click="reAlertDonors(alt)" title="Re-alert compatible donors">
+                      <i class="bi bi-broadcast"></i> Re-Alert
+                    </button>
+                    <!-- Update status & notes -->
+                    <button class="btn btn-outline-primary" ng-click="openUpdateAlertModal(alt)" title="Update coordination status">
+                      <i class="bi bi-pencil-square"></i> Update
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr ng-if="emergencyAlertsList.length === 0 && !loadingAlerts">
+                <td colspan="7" class="text-center py-5 text-muted">
+                  <i class="bi bi-check-circle fs-1 text-success d-block mb-2"></i>
+                  <h6>No active emergency shortage alerts</h6>
+                  <p class="small">When inventory has insufficient units for an incoming request, emergency coordination can be initiated here.</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- TAB 6: REQUEST HISTORY                                         -->
+  <!-- ============================================================== -->
+  <div ng-show="hospitalTab === 'request-history'">
+    <div class="custom-card mb-4">
+      <div class="custom-card-header bg-light d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-clock-history text-danger me-2"></i> Completed & Closed Blood Requests Log</h5>
+        <button class="btn btn-outline-secondary btn-sm" ng-click="fetchIncomingRequests()">
+          <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+      </div>
+
+      <div class="custom-card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3">Patient Name</th>
+                <th>Blood Group</th>
+                <th>Units Issued / Needed</th>
+                <th>Hospital Facility</th>
+                <th>Final Status</th>
+                <th>Closed Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="req in incomingRequests | filter:{status:'Completed'}">
+                <td class="ps-3"><strong>{{req.patientName}}</strong></td>
+                <td><span class="badge bg-danger">{{req.bloodGroup}}</span></td>
+                <td><strong>{{req.unitsFulfilled}} / {{req.unitsRequired}}</strong> Units</td>
+                <td>{{req.hospitalName}}, {{req.city}}</td>
+                <td><span class="badge bg-success">COMPLETED / FULFILLED</span></td>
+                <td>{{req.updatedAt | date:'mediumDate'}}</td>
+              </tr>
+              <tr ng-repeat="req in incomingRequests | filter:{status:'Rejected'}">
+                <td class="ps-3"><strong>{{req.patientName}}</strong></td>
+                <td><span class="badge bg-danger">{{req.bloodGroup}}</span></td>
+                <td>{{req.unitsRequired}} Units</td>
+                <td>{{req.hospitalName}}, {{req.city}}</td>
+                <td><span class="badge bg-danger">REJECTED</span></td>
+                <td>{{req.updatedAt | date:'mediumDate'}}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- TAB 7: NOTIFICATIONS                                           -->
+  <!-- ============================================================== -->
+  <div ng-show="hospitalTab === 'notifications'">
+    <div class="custom-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+        <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-bell-fill text-danger me-2"></i> Hospital Notifications Feed</h5>
+        <button class="btn btn-outline-secondary btn-sm" ng-click="$parent.markAllNotificationsRead()">
+          Mark All Read
+        </button>
+      </div>
+
+      <div class="list-group">
+        <div class="list-group-item p-3" ng-repeat="n in $parent.notificationsList" ng-class="{'bg-light': !n.isRead}">
+          <div class="d-flex w-100 justify-content-between align-items-start">
+            <h6 class="mb-1 fw-bold" ng-class="{'text-danger': n.type === 'EMERGENCY_SOS', 'text-primary': n.type !== 'EMERGENCY_SOS'}">
+              {{n.title}}
+            </h6>
+            <small class="text-muted">{{n.createdAt | timeAgo}}</small>
+          </div>
+          <p class="mb-1 small text-secondary">{{n.message}}</p>
+        </div>
+        <div class="text-center py-4 text-muted" ng-if="$parent.notificationsList.length === 0">
+          No notifications available.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- TAB 8: MANAGE HOSPITAL PROFILE                                 -->
+  <!-- ============================================================== -->
+  <div ng-show="hospitalTab === 'profile'">
+    <div class="custom-card p-4">
+      <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="bi bi-hospital text-danger me-2"></i> Manage Hospital & Blood Bank Profile</h5>
+      <form ng-submit="saveHospitalProfile()">
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">FACILITY / HOSPITAL NAME <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" ng-model="hospitalProfileForm.hospitalInfo.facilityName" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">GOVERNMENT LICENSE NUMBER <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" ng-model="hospitalProfileForm.hospitalInfo.licenseNumber" required />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold">FACILITY CATEGORY</label>
+            <select class="form-select" ng-model="hospitalProfileForm.hospitalInfo.facilityType">
+              <option value="Government Hospital">Government Hospital</option>
+              <option value="Private Hospital">Private Hospital</option>
+              <option value="Red Cross Blood Center">Red Cross Blood Center</option>
+              <option value="NGO Blood Bank">NGO Blood Bank</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold text-danger">24/7 EMERGENCY HOTLINE <span class="text-danger">*</span></label>
+            <input type="tel" class="form-control text-danger fw-bold" ng-model="hospitalProfileForm.hospitalInfo.emergencyPhone" required />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold">OPERATING HOURS</label>
+            <input type="text" class="form-control" ng-model="hospitalProfileForm.hospitalInfo.operatingHours" placeholder="e.g. 24/7" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">CITY <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" ng-model="hospitalProfileForm.location.city" required />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold">STATE</label>
+            <input type="text" class="form-control" ng-model="hospitalProfileForm.location.state" />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold">PINCODE / ZIP</label>
+            <input type="text" class="form-control" ng-model="hospitalProfileForm.location.pincode" />
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-bold">FULL ADDRESS</label>
+            <input type="text" class="form-control" ng-model="hospitalProfileForm.location.address" placeholder="Hospital street address" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-blood-primary px-4 py-2" ng-disabled="savingProfile">
+          <span ng-if="!savingProfile"><i class="bi bi-check2-circle me-1"></i> Save Hospital Profile</span>
+          <span ng-if="savingProfile"><span class="spinner-border spinner-border-sm me-1"></span> Saving...</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- TAB 9: CREATE BLOOD REQUEST (STAFF DISPATCH)                   -->
+  <!-- ============================================================== -->
+  <div ng-show="hospitalTab === 'create-request'">
+    <div class="custom-card p-4">
+      <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="bi bi-plus-circle-fill text-danger me-2"></i> Submit New Blood Request for Inpatient</h5>
+      <form ng-submit="submitHospitalRequest()">
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">PATIENT FULL NAME <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" ng-model="newRequest.patientName" required />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold">PATIENT AGE</label>
+            <input type="number" class="form-control" min="0" max="120" ng-model="newRequest.patientAge" />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold">GENDER</label>
+            <select class="form-select" ng-model="newRequest.patientGender">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold text-danger">REQUIRED BLOOD GROUP <span class="text-danger">*</span></label>
+            <select class="form-select fw-bold text-danger border-danger" ng-model="newRequest.bloodGroup" required>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold">COMPONENT TYPE</label>
+            <select class="form-select" ng-model="newRequest.componentType">
+              <option value="Whole Blood">Whole Blood</option>
+              <option value="Packed Red Blood Cells (PRBC)">Packed Red Blood Cells (PRBC)</option>
+              <option value="Platelets (Single Donor / RDP)">Platelets</option>
+              <option value="Fresh Frozen Plasma (FFP)">Fresh Frozen Plasma (FFP)</option>
+              <option value="Cryoprecipitate">Cryoprecipitate</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold">UNITS REQUIRED <span class="text-danger">*</span></label>
+            <input type="number" class="form-control" min="1" max="20" ng-model="newRequest.unitsRequired" required />
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-bold">URGENCY LEVEL <span class="text-danger">*</span></label>
+            <div class="d-flex gap-3">
+              <div class="form-check">
+                <input class="form-check-input" type="radio" id="hurgCrit" value="Critical - Immediate SOS" ng-model="newRequest.urgencyLevel">
+                <label class="form-check-label text-danger fw-bold" for="hurgCrit">Critical - Immediate SOS</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" id="hurgUrg" value="Urgent" ng-model="newRequest.urgencyLevel">
+                <label class="form-check-label text-warning fw-bold" for="hurgUrg">Urgent</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" id="hurgNorm" value="Normal" ng-model="newRequest.urgencyLevel">
+                <label class="form-check-label text-secondary fw-bold" for="hurgNorm">Normal</label>
+              </div>
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-bold">CLINICAL CASE DETAILS</label>
+            <textarea class="form-control" rows="2" placeholder="e.g. Trauma surgery, scheduled bypass, ICU emergency" ng-model="newRequest.caseDetails"></textarea>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-blood-sos px-4 py-2" ng-disabled="submittingNewRequest">
+          <span ng-if="!submittingNewRequest"><i class="bi bi-send-fill me-1"></i> Post Emergency Request</span>
+          <span ng-if="submittingNewRequest"><span class="spinner-border spinner-border-sm me-1"></span> Submitting...</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODALS SECTION                                                 -->
+  <!-- ============================================================== -->
+
+  <!-- 1. CHECK STOCK FIRST MODAL (THE CORE WORKFLOW MODAL) -->
+  <div class="modal fade" id="checkStockModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content" ng-if="selectedRequest">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title fw-bold">
+            <i class="bi bi-search text-danger me-2"></i> Usable Stock Verification & Allocation
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body p-4">
+          <!-- Request Header Info -->
+          <div class="alert alert-light border p-3 mb-3 d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="fw-bold mb-1">{{selectedRequest.patientName}}</h5>
+              <div class="small text-muted">{{selectedRequest.hospitalName}}, {{selectedRequest.city}} &bull; Contact: {{selectedRequest.contactPhone}}</div>
+            </div>
+            <div class="text-end">
+              <span class="badge bg-danger fs-6">{{selectedRequest.bloodGroup}}</span>
+              <span class="badge bg-secondary ms-1">{{selectedRequest.componentType}}</span>
+              <div class="small fw-bold text-dark mt-1">Needed: {{selectedRequest.unitsRequired}} Units</div>
+            </div>
+          </div>
+
+          <!-- Loading Spinner -->
+          <div class="text-center py-4" ng-if="checkingStock">
+            <div class="spinner-border text-danger" role="status"></div>
+            <div class="small text-muted mt-2">Checking real-time usable inventory...</div>
+          </div>
+
+          <!-- Stock Result Details -->
+          <div ng-if="stockCheckData && !checkingStock">
+            <!-- Stock Status Alert Box -->
+            <div class="alert p-3 mb-4" ng-class="{'alert-success': stockCheckData.hasSufficientDirectStock, 'alert-danger': !stockCheckData.hasSufficientDirectStock}">
+              <div class="d-flex align-items-center gap-3">
+                <i class="bi fs-1" ng-class="{'bi-check-circle-fill text-success': stockCheckData.hasSufficientDirectStock, 'bi-exclamation-triangle-fill text-danger': !stockCheckData.hasSufficientDirectStock}"></i>
+                <div>
+                  <h5 class="fw-bold mb-1">
+                    {{stockCheckData.hasSufficientDirectStock ? 'SUFFICIENT STOCK AVAILABLE' : 'INSUFFICIENT STOCK - SHORTAGE DETECTED'}}
+                  </h5>
+                  <p class="mb-0 small">
+                    Requested: <strong>{{stockCheckData.remainingUnits}} Unit(s)</strong> of <strong>{{stockCheckData.requestedBloodGroup}}</strong> &bull; 
+                    Available in Usable Inventory: <strong>{{stockCheckData.directAvailable}} Unit(s)</strong> &bull; 
+                    Shortage: <strong class="text-danger">{{stockCheckData.directShortage}} Unit(s)</strong>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Compatible Groups Breakdown -->
+            <div class="mb-4">
+              <h6 class="fw-bold text-muted small mb-2">COMPATIBILITY BREAKDOWN (TRANSFUSION COMPATIBLE GROUPS):</h6>
+              <div class="d-flex flex-wrap gap-2">
+                <span class="badge bg-light text-dark border p-2" ng-repeat="comp in stockCheckData.compatibleStockBreakdown">
+                  <strong>{{comp.bloodGroup}}:</strong> {{comp.unitsAvailable}} Available ({{comp.unitsReserved}} Reserved)
+                </span>
+              </div>
+            </div>
+
+            <!-- SCENARIO A: SUFFICIENT USABLE STOCK -->
+            <div class="p-3 border rounded bg-light mb-3" ng-if="stockCheckData.hasSufficientDirectStock">
+              <h6 class="fw-bold text-success mb-2"><i class="bi bi-shield-check"></i> Scenario A: Reserve & Allocate Usable Stock</h6>
+              <p class="small text-muted mb-3">
+                Stock is verified and usable. Approving this request will atomically reserve the required units in your inventory, preventing double allocation.
+              </p>
+              <button class="btn btn-success fw-bold px-4 py-2" ng-click="approveAndReserve(selectedRequest, stockCheckData.remainingUnits)">
+                <i class="bi bi-lock-fill me-1"></i> Approve & Reserve {{stockCheckData.remainingUnits}} Unit(s) Atomically
+              </button>
+            </div>
+
+            <!-- SCENARIO B: INSUFFICIENT USABLE STOCK -->
+            <div class="p-3 border rounded bg-danger-subtle mb-3" ng-if="!stockCheckData.hasSufficientDirectStock">
+              <h6 class="fw-bold text-danger mb-2"><i class="bi bi-megaphone-fill"></i> Scenario B: Initiate Emergency Donor Coordination</h6>
+              <p class="small text-muted mb-3">
+                Shortage of <strong>{{stockCheckData.directShortage}} unit(s)</strong>. Do not permanently deduct stock or mark completed. Trigger an emergency alert to dispatch SOS notifications to compatible nearby donors.
+              </p>
+              <div class="d-flex gap-2">
+                <button class="btn btn-danger fw-bold px-4 py-2" ng-click="initiateEmergencyCoordination(selectedRequest, stockCheckData.directShortage)">
+                  <i class="bi bi-broadcast me-1"></i> Trigger Emergency Donor Coordination
+                </button>
+                <button class="btn btn-outline-danger px-3 py-2" ng-if="stockCheckData.directAvailable > 0" ng-click="approveAndReserve(selectedRequest, stockCheckData.directAvailable)">
+                  Partially Reserve ({{stockCheckData.directAvailable}} Units)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. ISSUE BLOOD UNITS MODAL -->
+  <div class="modal fade" id="issueUnitsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" ng-if="selectedRequest">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title fw-bold"><i class="bi bi-box-arrow-right me-2"></i> Issue Reserved Blood Units</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <p class="small text-muted mb-3">
+            Issuing blood permanently deducts units from <strong>Reserved Units</strong> in MongoDB and records the fulfillment.
+          </p>
+          <form ng-submit="confirmIssue()">
+            <div class="mb-3">
+              <label class="form-label small fw-bold">UNITS TO ISSUE <span class="text-danger">*</span></label>
+              <input type="number" class="form-control" min="1" max="20" ng-model="issueForm.unitsToIssue" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">RECEIVING NURSE / STAFF</label>
+              <input type="text" class="form-control" placeholder="Nurse name or clinical ID" ng-model="issueForm.nurseStaff" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">REMARKS / HANDOVER NOTES</label>
+              <input type="text" class="form-control" placeholder="e.g. Handed to OT team" ng-model="issueForm.remarks" />
+            </div>
+            <button type="submit" class="btn btn-success w-100 fw-bold py-2" ng-disabled="submittingIssue">
+              <span ng-if="!submittingIssue"><i class="bi bi-check-circle me-1"></i> Confirm Issuance</span>
+              <span ng-if="submittingIssue"><span class="spinner-border spinner-border-sm me-1"></span> Processing...</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. REJECT REQUEST MODAL -->
+  <div class="modal fade" id="rejectRequestModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" ng-if="selectedRequest">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title fw-bold"><i class="bi bi-x-circle me-2"></i> Reject Blood Request</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form ng-submit="confirmReject()">
+            <div class="mb-3">
+              <label class="form-label small fw-bold">REJECTION REASON <span class="text-danger">*</span></label>
+              <textarea class="form-control" rows="3" ng-model="rejectForm.reason" placeholder="Provide reason to be sent to recipient..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-danger w-100 fw-bold py-2" ng-disabled="submittingReject">
+              <span ng-if="!submittingReject"><i class="bi bi-x-circle me-1"></i> Confirm Rejection</span>
+              <span ng-if="submittingReject"><span class="spinner-border spinner-border-sm me-1"></span> Processing...</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. UPDATE EMERGENCY ALERT MODAL -->
+  <div class="modal fade" id="updateAlertModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" ng-if="selectedAlert">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i> Update Coordination Status</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form ng-submit="confirmUpdateAlert()">
+            <div class="mb-3">
+              <label class="form-label small fw-bold">ALERT STATUS</label>
+              <select class="form-select" ng-model="updateAlertForm.status">
+                <option value="OPEN">OPEN</option>
+                <option value="COORDINATING">COORDINATING</option>
+                <option value="PARTIALLY_RESOLVED">PARTIALLY_RESOLVED</option>
+                <option value="RESOLVED">RESOLVED</option>
+                <option value="CANCELLED">CANCELLED</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">COORDINATION AUDIT NOTE</label>
+              <textarea class="form-control" rows="3" placeholder="e.g. 2 donors arrived at facility for screening..." ng-model="updateAlertForm.note"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 fw-bold py-2" ng-disabled="submittingAlertUpdate">
+              <span ng-if="!submittingAlertUpdate">Save Coordination Update</span>
+              <span ng-if="submittingAlertUpdate"><span class="spinner-border spinner-border-sm me-1"></span> Saving...</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. ADJUST STOCK MODAL -->
+  <div class="modal fade" id="adjustStockModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title fw-bold"><i class="bi bi-plus-slash-minus me-2"></i> Adjust Blood Stock Units</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form ng-submit="submitStockAdjustment()">
+            <div class="mb-3">
+              <label class="form-label small fw-bold">ACTION</label>
+              <div class="d-flex gap-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" id="stkAdd" value="add" ng-model="adjustForm.action">
+                  <label class="form-check-label text-success fw-bold" for="stkAdd">Receive / Add Stock (+)</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" id="stkDeduct" value="deduct" ng-model="adjustForm.action">
+                  <label class="form-check-label text-danger fw-bold" for="stkDeduct">Deduct / Discard (-)</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label small fw-bold">BLOOD GROUP</label>
+                <select class="form-select fw-bold text-danger" ng-model="adjustForm.bloodGroup" required>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-bold">UNITS</label>
+                <input type="number" class="form-control" min="1" max="100" ng-model="adjustForm.units" required />
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold">COMPONENT TYPE</label>
+              <select class="form-select" ng-model="adjustForm.componentType">
+                <option value="Whole Blood">Whole Blood</option>
+                <option value="Packed Red Blood Cells (PRBC)">Packed Red Blood Cells (PRBC)</option>
+                <option value="Platelets (Single Donor / RDP)">Platelets</option>
+                <option value="Fresh Frozen Plasma (FFP)">Fresh Frozen Plasma (FFP)</option>
+                <option value="Cryoprecipitate">Cryoprecipitate</option>
+              </select>
+            </div>
+
+            <div class="row g-2 mb-3" ng-if="adjustForm.action === 'add'">
+              <div class="col-6">
+                <label class="form-label small fw-bold">BATCH NUMBER</label>
+                <input type="text" class="form-control" ng-model="adjustForm.batchNumber" />
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-bold">EXPIRY (DAYS)</label>
+                <input type="number" class="form-control" min="1" max="365" ng-model="adjustForm.expiryDays" />
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold">REASON FOR ADJUSTMENT</label>
+              <input type="text" class="form-control" placeholder="e.g. Received from Camp, Routine restock, Quarantine discard" ng-model="adjustForm.reason" />
+            </div>
+
+            <button type="submit" class="btn btn-blood-primary w-100 fw-bold py-2" ng-disabled="submittingAdjustment">
+              <span ng-if="!submittingAdjustment"><i class="bi bi-check2-circle me-1"></i> Save Stock Adjustment</span>
+              <span ng-if="submittingAdjustment"><span class="spinner-border spinner-border-sm me-1"></span> Saving...</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. DONOR DETAILS MODAL -->
+  <div class="modal fade" id="hospitalDonorDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" ng-if="selectedDonor">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title fw-bold"><i class="bi bi-person-heart me-2"></i> Donor Information</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="text-center mb-4">
+            <div class="blood-drop-avatar avatar-red mx-auto mb-2" style="width: 65px; height: 65px; font-size: 1.5rem;">
+              {{selectedDonor.bloodGroup}}
+            </div>
+            <h4 class="fw-bold mb-1">{{selectedDonor.name}}</h4>
+            <span class="badge bg-secondary">{{selectedDonor.badge}}</span>
+          </div>
+
+          <ul class="list-group list-group-flush small mb-3">
+            <li class="list-group-item d-flex justify-content-between">
+              <span class="text-muted">Contact Phone:</span>
+              <strong class="text-danger">{{selectedDonor.phone}}</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span class="text-muted">Location:</span>
+              <strong>{{selectedDonor.location.city}}, {{selectedDonor.location.state}}</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span class="text-muted">Availability:</span>
+              <strong class="text-success">{{selectedDonor.availableToDonate ? 'Available' : 'Unavailable'}}</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span class="text-muted">Total Donations:</span>
+              <strong>{{selectedDonor.donationCount || 0}} donations</strong>
+            </li>
+          </ul>
+
+          <a href="tel:{{selectedDonor.phone}}" class="btn btn-blood-primary w-100 py-2 fw-bold">
+            <i class="bi bi-telephone-fill me-2"></i> Contact Donor
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

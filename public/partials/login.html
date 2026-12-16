@@ -1,0 +1,62 @@
+<!-- Login View -->
+<div class="container py-5" ng-controller="AuthController">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="custom-card shadow-lg">
+        <div class="p-4 bg-danger text-white text-center rounded-top">
+          <div class="logo-drop mx-auto mb-2" style="background: white; color: #e63946;">
+            <i class="bi bi-droplet-fill fs-4"></i>
+          </div>
+          <h4 class="fw-bold mb-0">Sign In to BloodCare</h4>
+          <small class="text-white-50">Access your donor, hospital, or recipient portal</small>
+        </div>
+
+        <div class="p-4 p-md-5">
+          <form ng-submit="submitLogin()">
+            <div class="mb-3">
+              <label class="form-label small fw-bold text-muted">EMAIL ADDRESS</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
+                <input type="email" class="form-control form-control-lg" placeholder="name@example.com" ng-model="loginData.email" required />
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label small fw-bold text-muted">PASSWORD</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                <input type="password" class="form-control form-control-lg" placeholder="Enter your password" ng-model="loginData.password" required />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-blood-primary w-100 py-2 fs-6 fw-bold mb-3" ng-disabled="submitting">
+              <span ng-if="!submitting"><i class="bi bi-box-arrow-in-right me-1"></i> Sign In</span>
+              <span ng-if="submitting"><span class="spinner-border spinner-border-sm me-1"></span> Authenticating...</span>
+            </button>
+
+            <!-- Quick Demo Credentials Box -->
+            <div class="p-3 bg-light rounded small border mb-3">
+              <strong class="d-block text-danger mb-1"><i class="bi bi-lightning-charge-fill"></i> Instant Demo Credentials:</strong>
+              <div class="d-flex justify-content-between mb-1">
+                <span>Admin:</span> <code>admin@bloodcare.org / Admin@123</code>
+              </div>
+              <div class="d-flex justify-content-between mb-1">
+                <span>Hospital:</span> <code>cityhospital@bloodcare.org / Hospital@123</code>
+              </div>
+              <div class="d-flex justify-content-between mb-1">
+                <span>O- Donor:</span> <code>sarah.connor@gmail.com / Donor@123</code>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span>Requester:</span> <code>mark.requester@gmail.com / User@123</code>
+              </div>
+            </div>
+
+            <div class="text-center small">
+              Don't have an account? <a href="#" class="text-danger fw-bold" ng-click="$parent.navigate('register')">Register here</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

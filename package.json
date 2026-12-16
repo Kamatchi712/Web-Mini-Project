@@ -1,0 +1,36 @@
+{
+  "name": "blood-donor-emergency-management-system",
+  "version": "1.0.0",
+  "description": "Full-stack Blood Donor & Emergency Management Web Application built with Node.js, Express, MongoDB, Mongoose, JWT, Bootstrap 5, and AngularJS 1.x",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "seed": "node utils/seedData.js"
+  },
+  "keywords": [
+    "blood-donor",
+    "emergency-management",
+    "nodejs",
+    "express",
+    "mongodb",
+    "mongoose",
+    "angularjs",
+    "bootstrap5"
+  ],
+  "author": "Antigravity",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongodb-memory-server": "^10.1.4",
+    "mongoose": "^8.9.5",
+    "morgan": "^1.10.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}

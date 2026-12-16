@@ -1,0 +1,143 @@
+<!-- Register View -->
+<div class="container py-5" ng-controller="AuthController">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="custom-card shadow-lg">
+        <div class="p-4 bg-danger text-white text-center rounded-top">
+          <h3 class="fw-bold mb-1">Create BloodCare Network Account</h3>
+          <small class="text-white-50">Join as a voluntary donor, hospital/blood bank facility, or patient requester</small>
+        </div>
+
+        <div class="p-4 p-md-5">
+          <form ng-submit="submitRegister()">
+            <!-- Account Role Selection -->
+            <div class="mb-4 text-center">
+              <label class="form-label small fw-bold text-muted d-block">I AM REGISTERING AS A:</label>
+              <div class="btn-group w-100" role="group">
+                <input type="radio" class="btn-check" name="roleRadio" id="roleDonor" value="donor" ng-model="registerData.role" checked>
+                <label class="btn btn-outline-danger fw-bold py-2" for="roleDonor"><i class="bi bi-droplet-fill me-1"></i> Blood Donor</label>
+
+                <input type="radio" class="btn-check" name="roleRadio" id="roleRecipient" value="recipient" ng-model="registerData.role">
+                <label class="btn btn-outline-danger fw-bold py-2" for="roleRecipient"><i class="bi bi-person-heart me-1"></i> Patient / Requester</label>
+
+                <input type="radio" class="btn-check" name="roleRadio" id="roleHospital" value="hospital" ng-model="registerData.role">
+                <label class="btn btn-outline-danger fw-bold py-2" for="roleHospital"><i class="bi bi-hospital me-1"></i> Hospital / Blood Bank</label>
+              </div>
+            </div>
+
+            <!-- Basic Credentials -->
+            <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">1. Personal & Contact Credentials</h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">FULL NAME <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" placeholder="e.g. Eleanor Vance" ng-model="registerData.name" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">EMAIL ADDRESS <span class="text-danger">*</span></label>
+                <input type="email" class="form-control" placeholder="eleanor@example.com" ng-model="registerData.email" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">PHONE NUMBER <span class="text-danger">*</span></label>
+                <input type="tel" class="form-control" placeholder="+1 (555) 012-3456" ng-model="registerData.phone" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">PASSWORD <span class="text-danger">*</span></label>
+                <input type="password" class="form-control" placeholder="Min. 6 characters" ng-model="registerData.password" required />
+              </div>
+            </div>
+
+            <!-- Donor Specific Fields -->
+            <div ng-if="registerData.role === 'donor'">
+              <h5 class="fw-bold text-danger border-bottom pb-2 mb-3">2. Donor Blood Profile</h5>
+              <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                  <label class="form-label small fw-bold text-danger">BLOOD GROUP <span class="text-danger">*</span></label>
+                  <select class="form-select fw-bold text-danger" ng-model="registerData.bloodGroup">
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-bold">GENDER</label>
+                  <select class="form-select" ng-model="registerData.gender">
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label small fw-bold">AGE</label>
+                  <input type="number" class="form-control" min="18" max="65" ng-model="registerData.age" />
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label small fw-bold">WEIGHT (KG)</label>
+                  <input type="number" class="form-control" min="45" max="200" ng-model="registerData.weight" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Hospital Specific Fields -->
+            <div ng-if="registerData.role === 'hospital'">
+              <h5 class="fw-bold text-danger border-bottom pb-2 mb-3">2. Hospital / Facility Details</h5>
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">FACILITY / HOSPITAL NAME <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" placeholder="e.g. St. Jude Blood Center" ng-model="registerData.hospitalInfo.facilityName" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">GOVERNMENT LICENSE NUMBER <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" placeholder="BB-LIC-XXXX" ng-model="registerData.hospitalInfo.licenseNumber" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">FACILITY TYPE</label>
+                  <select class="form-select" ng-model="registerData.hospitalInfo.facilityType">
+                    <option value="Government Hospital">Government Hospital</option>
+                    <option value="Private Hospital">Private Hospital</option>
+                    <option value="Red Cross Blood Center">Red Cross Blood Center</option>
+                    <option value="NGO Blood Bank">NGO Blood Bank</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">24/7 EMERGENCY HOTLINE</label>
+                  <input type="tel" class="form-control" placeholder="+1 (555) 911-0000" ng-model="registerData.hospitalInfo.emergencyPhone" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Location -->
+            <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">3. Location Information</h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">CITY <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" placeholder="e.g. New York" ng-model="registerData.location.city" required />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-bold">STATE</label>
+                <input type="text" class="form-control" placeholder="e.g. NY" ng-model="registerData.location.state" />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-bold">PINCODE / ZIP</label>
+                <input type="text" class="form-control" placeholder="10001" ng-model="registerData.location.pincode" />
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-bold">ADDRESS</label>
+                <input type="text" class="form-control" placeholder="Street Address..." ng-model="registerData.location.address" />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-blood-primary w-100 py-3 fs-5 fw-bold" ng-disabled="submitting">
+              <span ng-if="!submitting"><i class="bi bi-check-circle-fill me-1"></i> Complete Registration</span>
+              <span ng-if="submitting"><span class="spinner-border spinner-border-sm me-1"></span> Creating account...</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

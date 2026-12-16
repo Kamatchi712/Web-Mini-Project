@@ -1,0 +1,394 @@
+<!-- Donor Dashboard View -->
+<div class="container py-4" ng-controller="DonorController">
+  <!-- Profile Header Banner -->
+  <div class="custom-card p-4 mb-4 bg-white">
+    <div class="row align-items-center g-3">
+      <div class="col-md-7 d-flex align-items-center gap-3">
+        <div class="blood-drop-avatar avatar-red" style="width: 70px; height: 70px; font-size: 1.7rem;">
+          {{currentUser.bloodGroup || 'O+'}}
+        </div>
+        <div>
+          <h3 class="fw-bold mb-1">{{currentUser.name}}</h3>
+          <div class="d-flex flex-wrap align-items-center gap-2 small">
+            <span class="badge bg-danger">{{currentUser.role | uppercase}}</span>
+            <span class="badge-trophy badge-guardian"><i class="bi bi-patch-check-fill text-warning"></i> {{currentUser.badge || 'Newbie Donor'}}</span>
+            <span class="text-muted"><i class="bi bi-geo-alt"></i> {{currentUser.location.city || 'Central City'}}, {{currentUser.location.state || 'State'}}</span>
+            <span class="badge bg-light text-dark border"><i class="bi bi-telephone"></i> {{currentUser.phone}}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-5 text-md-end">
+        <div class="d-inline-block text-start p-3 bg-light rounded border">
+          <div class="small fw-bold text-muted mb-1"><i class="bi bi-broadcast"></i> DONATION AVAILABILITY</div>
+          <div class="form-check form-switch fs-5 mb-0">
+            <input class="form-check-input" type="checkbox" id="donorAvailSwitch" ng-model="currentUser.availableToDonate" ng-change="toggleMyAvailability(currentUser.availableToDonate)">
+            <label class="form-check-label fs-6 fw-bold" for="donorAvailSwitch" ng-class="{'text-success': currentUser.availableToDonate, 'text-secondary': !currentUser.availableToDonate}">
+              {{currentUser.availableToDonate ? 'AVAILABLE TO DONATE' : 'CURRENTLY UNAVAILABLE'}}
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Counter Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="custom-card p-3 text-center border-bottom border-danger border-3">
+        <div class="text-danger fs-2 fw-bold">{{currentUser.donationCount || 0}}</div>
+        <div class="small text-muted fw-bold">Times Donated</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="custom-card p-3 text-center border-bottom border-success border-3">
+        <div class="text-success fs-2 fw-bold">{{(currentUser.donationCount || 0) * 3}}</div>
+        <div class="small text-muted fw-bold">Estimated Lives Saved</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="custom-card p-3 text-center border-bottom border-warning border-3">
+        <div class="text-warning fs-2 fw-bold">{{currentUser.rewardPoints || 0}}</div>
+        <div class="small text-muted fw-bold">Reward Points</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="custom-card p-3 text-center border-bottom border-primary border-3">
+        <div class="text-primary fs-6 fw-bold mt-2">{{currentUser.lastDonationDate ? (currentUser.lastDonationDate | date:'mediumDate') : 'No past donation'}}</div>
+        <div class="small text-muted fw-bold">Last Donation</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Donor Dashboard Navigation Tabs -->
+  <div class="custom-card mb-4">
+    <div class="card-header bg-white border-bottom p-2">
+      <ul class="nav nav-pills gap-2">
+        <li class="nav-item">
+          <button class="nav-link py-2 px-3 fw-bold" ng-class="{'active bg-danger text-white': donorTab === 'requests'}" ng-click="donorTab = 'requests'; fetchRelevantRequests()">
+            <i class="bi bi-megaphone-fill me-1"></i> Relevant Requests ({{relevantRequests.length || 0}})
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link py-2 px-3 fw-bold" ng-class="{'active bg-danger text-white': donorTab === 'profile'}" ng-click="donorTab = 'profile'; initProfile()">
+            <i class="bi bi-person-gear me-1"></i> My Profile
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link py-2 px-3 fw-bold" ng-class="{'active bg-danger text-white': donorTab === 'search'}" ng-click="donorTab = 'search'; fetchDonors()">
+            <i class="bi bi-search me-1"></i> Search Other Donors
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link py-2 px-3 fw-bold" ng-class="{'active bg-danger text-white': donorTab === 'history'}" ng-click="donorTab = 'history'; fetchMyDonations()">
+            <i class="bi bi-clock-history me-1"></i> Donation History
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link py-2 px-3 fw-bold" ng-class="{'active bg-danger text-white': donorTab === 'notifications'}" ng-click="donorTab = 'notifications'">
+            <i class="bi bi-bell-fill me-1"></i> Notifications
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- TAB 1: Relevant Blood Requests & Accept/Reject -->
+  <div ng-show="donorTab === 'requests'">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0 text-danger"><i class="bi bi-activity me-1"></i> Emergency Requests Matching Your Blood Type ({{currentUser.bloodGroup}})</h5>
+      <button class="btn btn-outline-danger btn-sm" ng-click="fetchRelevantRequests()">
+        <i class="bi bi-arrow-clockwise"></i> Refresh Requests
+      </button>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12 text-center py-5 custom-card" ng-if="relevantRequests.length === 0">
+        <i class="bi bi-check2-circle text-success fs-1"></i>
+        <h5 class="fw-bold mt-2">No Immediate Requests Matching Your Blood Group</h5>
+        <p class="text-muted small">You are all caught up! Keep your availability switch on to receive alerts when emergencies arise.</p>
+      </div>
+
+      <div class="col-lg-6" ng-repeat="req in relevantRequests track by req._id">
+        <div class="custom-card request-card h-100 p-3" ng-class="{'critical': req.urgencyLevel.includes('Critical'), 'urgent': req.urgencyLevel === 'Urgent'}">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-danger fs-6">{{req.bloodGroup}}</span>
+              <h6 class="fw-bold mb-0 text-dark">{{req.patientName}}</h6>
+            </div>
+            <span class="badge" ng-class="{'bg-danger': req.urgencyLevel.includes('Critical'), 'bg-warning text-dark': req.urgencyLevel === 'Urgent', 'bg-secondary': req.urgencyLevel === 'Normal'}">
+              {{req.urgencyLevel}}
+            </span>
+          </div>
+
+          <div class="small text-muted mb-2">
+            <div><i class="bi bi-hospital"></i> <strong>Hospital:</strong> {{req.hospitalName}}, {{req.city}}</div>
+            <div><i class="bi bi-droplet-half"></i> <strong>Component:</strong> {{req.componentType}} &bull; <strong>Units:</strong> {{req.unitsRequired}}</div>
+            <div><i class="bi bi-person"></i> <strong>Contact:</strong> {{req.contactPerson}} (<a href="tel:{{req.contactPhone}}" class="text-danger">{{req.contactPhone}}</a>)</div>
+            <div ng-if="req.caseDetails"><i class="bi bi-info-circle"></i> <em>{{req.caseDetails}}</em></div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center border-top pt-2">
+            <span class="badge bg-light text-dark border">Status: {{req.status}}</span>
+            <div class="d-flex gap-2">
+              <button class="btn btn-success btn-sm fw-bold px-3" ng-click="respondToRequest(req._id, 'Accepted')">
+                <i class="bi bi-check-circle-fill me-1"></i> Accept Request
+              </button>
+              <button class="btn btn-outline-secondary btn-sm px-2" ng-click="respondToRequest(req._id, 'Declined')">
+                <i class="bi bi-x-circle me-1"></i> Decline
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: View and Update Profile -->
+  <div ng-show="donorTab === 'profile'">
+    <div class="custom-card p-4">
+      <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="bi bi-person-lines-fill text-danger me-2"></i> Update Donor Profile & Medical Info</h5>
+      <form ng-submit="saveMyProfile()">
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">FULL NAME <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" ng-model="profileForm.name" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">PHONE NUMBER <span class="text-danger">*</span></label>
+            <input type="tel" class="form-control" ng-model="profileForm.phone" required />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold text-danger">BLOOD GROUP <span class="text-danger">*</span></label>
+            <select class="form-select fw-bold text-danger" ng-model="profileForm.bloodGroup">
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold">GENDER</label>
+            <select class="form-select" ng-model="profileForm.gender">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+              <option value="Not Specified">Not Specified</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold">AGE</label>
+            <input type="number" class="form-control" min="18" max="65" ng-model="profileForm.age" />
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold">WEIGHT (KG)</label>
+            <input type="number" class="form-control" min="45" max="200" ng-model="profileForm.weight" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">CITY <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" ng-model="profileForm.location.city" required />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold">STATE</label>
+            <input type="text" class="form-control" ng-model="profileForm.location.state" />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold">PINCODE / ZIP</label>
+            <input type="text" class="form-control" ng-model="profileForm.location.pincode" />
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-bold">ADDRESS</label>
+            <input type="text" class="form-control" ng-model="profileForm.location.address" placeholder="Street address or area" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-blood-primary px-4 py-2" ng-disabled="savingProfile">
+          <span ng-if="!savingProfile"><i class="bi bi-check2-circle me-1"></i> Save Changes</span>
+          <span ng-if="savingProfile"><span class="spinner-border spinner-border-sm me-1"></span> Saving...</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TAB 3: Search Donors by Blood Group and Location -->
+  <div ng-show="donorTab === 'search'">
+    <div class="custom-card p-3 mb-3">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label small fw-bold text-muted">BLOOD GROUP</label>
+          <select class="form-select form-select-sm fw-bold" ng-model="filters.bloodGroup" ng-change="fetchDonors()">
+            <option value="All">All Blood Groups</option>
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold text-muted">CITY / LOCATION</label>
+          <input type="text" class="form-control form-control-sm" placeholder="Filter by city..." ng-model="filters.city" ng-change="fetchDonors()" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold text-muted">SEARCH NAME</label>
+          <input type="text" class="form-control form-control-sm" placeholder="Donor name..." ng-model="filters.search" ng-change="fetchDonors()" />
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-blood-primary btn-sm w-100" ng-click="fetchDonors()">
+            <i class="bi bi-search"></i> Search
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search Donors Results Grid -->
+    <div class="row g-3">
+      <div class="col-md-6 col-lg-4" ng-repeat="d in donorsList">
+        <div class="custom-card p-3 h-100">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge bg-danger fs-6">{{d.bloodGroup}}</span>
+            <div class="text-truncate">
+              <strong class="d-block text-dark">{{d.name}}</strong>
+              <small class="text-muted"><i class="bi bi-geo-alt"></i> {{d.location.city}}, {{d.location.state}}</small>
+            </div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center small text-muted border-top pt-2">
+            <span>{{d.donationCount || 0}} donations</span>
+            <span class="badge" ng-class="d.availableToDonate ? 'bg-success' : 'bg-secondary'">{{d.availableToDonate ? 'Available' : 'Unavailable'}}</span>
+            <button class="btn btn-outline-danger btn-sm py-0" ng-click="viewDonorDetails(d._id)">Details</button>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 text-center py-4 text-muted" ng-if="donorsList.length === 0">
+        No donors found matching criteria.
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: Donation History -->
+  <div ng-show="donorTab === 'history'">
+    <div class="custom-card mb-4">
+      <div class="custom-card-header bg-light d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-danger me-2"></i> My Lifetime Blood Donation History</h5>
+        <button class="btn btn-outline-secondary btn-sm" ng-click="fetchMyDonations()">
+          <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+      </div>
+      <div class="custom-card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3">Donation Date</th>
+                <th>Facility / Hospital</th>
+                <th>Blood Group</th>
+                <th>Component</th>
+                <th>Units</th>
+                <th>Certificate Number</th>
+                <th class="text-end pe-3">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="d in myDonations">
+                <td class="ps-3"><strong>{{d.donationDate | date:'mediumDate'}}</strong></td>
+                <td>{{d.facilityName || (d.bloodBank ? d.bloodBank.name : 'Blood Transfusion Center')}}</td>
+                <td><span class="badge bg-danger">{{d.bloodGroup}}</span></td>
+                <td>{{d.componentDonated || 'Whole Blood'}}</td>
+                <td>{{d.units}} Unit</td>
+                <td><code class="text-danger fw-bold">{{d.certificateNumber}}</code></td>
+                <td class="text-end pe-3">
+                  <button class="btn btn-outline-danger btn-sm py-1" ng-click="lookupCertificate(d.certificateNumber); $parent.navigate('certificate')">
+                    <i class="bi bi-award-fill me-1"></i> View Certificate
+                  </button>
+                </td>
+              </tr>
+              <tr ng-if="myDonations.length === 0">
+                <td colspan="7" class="text-center py-4 text-muted">
+                  No recorded donations found yet. Step up and save a life today!
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: Notifications -->
+  <div ng-show="donorTab === 'notifications'">
+    <div class="custom-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+        <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-bell-fill text-danger me-2"></i> My Notifications</h5>
+        <button class="btn btn-outline-secondary btn-sm" ng-click="$parent.markAllNotificationsRead()">
+          Mark All Read
+        </button>
+      </div>
+
+      <div class="list-group">
+        <div class="list-group-item p-3" ng-repeat="n in $parent.notificationsList" ng-class="{'bg-light': !n.isRead}">
+          <div class="d-flex w-100 justify-content-between align-items-start">
+            <h6 class="mb-1 fw-bold" ng-class="{'text-danger': n.type === 'EMERGENCY_SOS', 'text-primary': n.type !== 'EMERGENCY_SOS'}">
+              {{n.title}}
+            </h6>
+            <small class="text-muted">{{n.createdAt | timeAgo}}</small>
+          </div>
+          <p class="mb-1 small text-secondary">{{n.message}}</p>
+        </div>
+        <div class="text-center py-4 text-muted" ng-if="$parent.notificationsList.length === 0">
+          No notifications available.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Donor Details Modal -->
+  <div class="modal fade" id="donorDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" ng-if="selectedDonor">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title fw-bold"><i class="bi bi-person-heart me-2"></i> Donor Information</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="text-center mb-4">
+            <div class="blood-drop-avatar avatar-red mx-auto mb-2" style="width: 65px; height: 65px; font-size: 1.5rem;">
+              {{selectedDonor.bloodGroup}}
+            </div>
+            <h4 class="fw-bold mb-1">{{selectedDonor.name}}</h4>
+            <span class="badge bg-secondary">{{selectedDonor.badge}}</span>
+          </div>
+
+          <ul class="list-group list-group-flush small mb-3">
+            <li class="list-group-item d-flex justify-content-between">
+              <span class="text-muted">Contact Phone:</span>
+              <strong class="text-danger">{{selectedDonor.phone}}</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span class="text-muted">Location:</span>
+              <strong>{{selectedDonor.location.city}}, {{selectedDonor.location.state}}</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span class="text-muted">Availability:</span>
+              <strong class="text-success">{{selectedDonor.availableToDonate ? 'Available' : 'Unavailable'}}</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span class="text-muted">Total Donations:</span>
+              <strong>{{selectedDonor.donationCount || 0}} donations</strong>
+            </li>
+          </ul>
+
+          <a href="tel:{{selectedDonor.phone}}" class="btn btn-blood-primary w-100 py-2 fw-bold">
+            <i class="bi bi-telephone-fill me-2"></i> Call Donor
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

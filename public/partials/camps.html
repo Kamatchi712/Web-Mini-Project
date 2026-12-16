@@ -1,0 +1,152 @@
+<!-- Blood Donation Camps & Drives View -->
+<div class="container py-4" ng-controller="CampController">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <h2 class="fw-bold mb-1"><i class="bi bi-calendar3 text-danger me-2"></i> Blood Donation Camps & Drives</h2>
+      <p class="text-muted mb-0">Join community blood donation drives, pre-book your donation slot, and track active mobile donor vans.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-danger btn-sm" ng-click="fetchCamps()">
+        <i class="bi bi-arrow-clockwise"></i> Refresh Camps
+      </button>
+      <button class="btn btn-blood-primary btn-sm" ng-if="$parent.currentUser.role === 'hospital' || $parent.currentUser.role === 'admin'" data-bs-toggle="modal" data-bs-target="#newCampModal">
+        <i class="bi bi-plus-circle"></i> Schedule New Camp
+      </button>
+    </div>
+  </div>
+
+  <!-- Interactive Map -->
+  <div class="custom-card mb-4 p-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h6 class="fw-bold mb-0 text-danger"><i class="bi bi-geo-alt-fill"></i> Interactive Camps Geolocation Map</h6>
+      <span class="small text-muted">Click any red pin to view venue & schedule</span>
+    </div>
+    <div id="campsMap"></div>
+  </div>
+
+  <!-- Camps Cards Grid -->
+  <div class="row g-4">
+    <div class="col-lg-6" ng-repeat="camp in campsList track by camp._id">
+      <div class="custom-card h-100">
+        <div class="p-3 bg-light border-bottom d-flex justify-content-between align-items-center">
+          <span class="badge bg-danger"><i class="bi bi-calendar-event me-1"></i> {{camp.startDate | date:'mediumDate'}}</span>
+          <span class="badge bg-success">{{camp.status}}</span>
+        </div>
+
+        <div class="custom-card-body">
+          <h5 class="fw-bold mb-1">{{camp.title}}</h5>
+          <div class="small text-muted mb-3"><i class="bi bi-shield-check text-success"></i> Organized by: {{camp.organizedBy}}</div>
+
+          <p class="small text-secondary mb-3">{{camp.description || 'Voluntary community blood donation drive. Refreshments, free health checkup, and certificates provided.'}}</p>
+
+          <div class="p-3 bg-light rounded small mb-3">
+            <div class="mb-1"><i class="bi bi-geo-alt-fill text-danger me-1"></i> <strong>Venue:</strong> {{camp.venue}}, {{camp.city}}</div>
+            <div class="mb-1"><i class="bi bi-clock-fill text-primary me-1"></i> <strong>Timing:</strong> {{camp.startTime}} - {{camp.endTime}}</div>
+            <div class="mb-1"><i class="bi bi-telephone-fill text-success me-1"></i> <strong>Helpline:</strong> {{camp.contactPhone}}</div>
+            <div><i class="bi bi-people-fill text-info me-1"></i> <strong>Registered Donors:</strong> {{camp.registeredDonors.length || 0}} / {{camp.targetUnits}} Target Units</div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center">
+            <button class="btn btn-blood-primary btn-sm w-100" ng-click="openBookingModal(camp)">
+              <i class="bi bi-bookmark-check-fill me-1"></i> Book Donor Time Slot
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Book Camp Slot Modal -->
+  <div class="modal fade" id="campBookingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" ng-if="selectedCamp">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title fw-bold"><i class="bi bi-calendar-check me-2"></i> Reserve Donation Slot</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <h6 class="fw-bold mb-1">{{selectedCamp.title}}</h6>
+          <p class="small text-muted mb-3">{{selectedCamp.venue}}, {{selectedCamp.city}} on {{selectedCamp.startDate | date:'fullDate'}}</p>
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold">SELECT CONVENIENT TIME SLOT</label>
+            <select class="form-select" ng-model="bookingSlot">
+              <option value="09:00 AM - 10:00 AM">09:00 AM - 10:00 AM</option>
+              <option value="10:00 AM - 11:00 AM">10:00 AM - 11:00 AM</option>
+              <option value="11:00 AM - 12:00 PM">11:00 AM - 12:00 PM</option>
+              <option value="01:00 PM - 02:00 PM">01:00 PM - 02:00 PM</option>
+              <option value="02:00 PM - 03:00 PM">02:00 PM - 03:00 PM</option>
+              <option value="03:00 PM - 04:00 PM">03:00 PM - 04:00 PM</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn btn-blood-primary w-100 py-2 fw-bold" ng-click="confirmCampBooking()">
+            Confirm Slot Reservation
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schedule New Camp Modal (Hospital / Admin) -->
+  <div class="modal fade" id="newCampModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title fw-bold"><i class="bi bi-calendar-plus text-danger me-2"></i> Schedule Blood Donation Camp</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form ng-submit="submitNewCamp()">
+            <div class="row g-3 mb-3">
+              <div class="col-md-8">
+                <label class="form-label small fw-bold">CAMP TITLE <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" placeholder="e.g. City Life Saver Youth Blood Camp" ng-model="newCamp.title" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">ORGANIZED BY <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" placeholder="NGO / Hospital Name" ng-model="newCamp.organizedBy" required />
+              </div>
+              <div class="col-md-8">
+                <label class="form-label small fw-bold">VENUE ADDRESS <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" placeholder="Street Address, Landmark" ng-model="newCamp.venue" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">CITY & STATE <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" placeholder="City, State" ng-model="newCamp.city" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">START DATE <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" ng-model="newCamp.startDate" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">END DATE <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" ng-model="newCamp.endDate" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">TIMING</label>
+                <input type="text" class="form-control" placeholder="09:00 AM - 05:00 PM" ng-model="newCamp.startTime" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">TARGET UNITS</label>
+                <input type="number" class="form-control" min="10" ng-model="newCamp.targetUnits" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">CONTACT PHONE <span class="text-danger">*</span></label>
+                <input type="tel" class="form-control" placeholder="+1 (555) 012-3456" ng-model="newCamp.contactPhone" required />
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-bold">DESCRIPTION & HIGHLIGHTS</label>
+                <textarea class="form-control" rows="2" placeholder="Describe the camp, refreshments, certificates, etc." ng-model="newCamp.description"></textarea>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-blood-primary w-100 py-2 fw-bold">
+              Publish Camp & Notify Nearby Donors
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
